@@ -27,6 +27,10 @@ cs2.exe
 
 ## Quick start (development)
 
+```bash
+bash grab.sh
+```
+
 ### 1. Radar UI
 
 ```bash
