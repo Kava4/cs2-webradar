@@ -25,11 +25,6 @@ cs2.exe
 - [vcpkg](https://vcpkg.io/) (manifest mode — dependencies install on first build)
 - Python 3 + Pillow (`pip install pillow`) — only for `build-aio.ps1` icon generation
 
-## Quick start (development)
-
-```bash
-bash grab.sh
-```
 
 ### 1. Radar UI
 
