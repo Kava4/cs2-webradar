@@ -1,5 +1,5 @@
 // Generated using https://github.com/a2x/cs2-dumper
-// 2026-07-09 09:08:48.606860700 UTC
+// 2026-08-13 10:16:20.233550200 UTC
 
 #![allow(non_upper_case_globals, unused)]
 
@@ -7,23 +7,23 @@ pub mod cs2_dumper {
     pub mod offsets {
         // Module: client.dll
         pub mod client_dll {
-            pub const dwCSGOInput: usize = 0x23B85E0;
-            pub const dwEntityList: usize = 0x254DE50;
-            pub const dwGameEntitySystem: usize = 0x254DE50;
+            pub const dwCSGOInput: usize = 0x23BEB20;
+            pub const dwEntityList: usize = 0x2554050;
+            pub const dwGameEntitySystem: usize = 0x2554050;
             pub const dwGameEntitySystem_highestEntityIndex: usize = 0x2090;
-            pub const dwGameRules: usize = 0x23A29D8;
-            pub const dwGlobalVars: usize = 0x208ED60;
-            pub const dwGlowManager: usize = 0x239F708;
-            pub const dwLocalPlayerController: usize = 0x237DBA0;
-            pub const dwLocalPlayerPawn: usize = 0x23A3238;
-            pub const dwPlantedC4: usize = 0x236D678;
-            pub const dwPrediction: usize = 0x23A3140;
-            pub const dwSensitivity: usize = 0x23A0228;
+            pub const dwGameRules: usize = 0x23A8BD8;
+            pub const dwGlobalVars: usize = 0x2094D38;
+            pub const dwGlowManager: usize = 0x23A5908;
+            pub const dwLocalPlayerController: usize = 0x2383DB0;
+            pub const dwLocalPlayerPawn: usize = 0x23A9118;
+            pub const dwPlantedC4: usize = 0x2373898;
+            pub const dwPrediction: usize = 0x23A9020;
+            pub const dwSensitivity: usize = 0x23A6428;
             pub const dwSensitivity_sensitivity: usize = 0x58;
-            pub const dwViewAngles: usize = 0x23B8C68;
-            pub const dwViewMatrix: usize = 0x23A8340;
-            pub const dwViewRender: usize = 0x23A8398;
-            pub const dwWeaponC4: usize = 0x231B9D0;
+            pub const dwViewAngles: usize = 0x23BF1A8;
+            pub const dwViewMatrix: usize = 0x23AE550;
+            pub const dwViewRender: usize = 0x23AE5A8;
+            pub const dwWeaponC4: usize = 0x2321DA0;
         }
         // Module: engine2.dll
         pub mod engine2_dll {
@@ -49,7 +49,7 @@ pub mod cs2_dumper {
         }
         // Module: soundsystem.dll
         pub mod soundsystem_dll {
-            pub const dwSoundSystem: usize = 0x54B600;
+            pub const dwSoundSystem: usize = 0x54B5D0;
             pub const dwSoundSystem_engineViewData: usize = 0x7C;
         }
     }

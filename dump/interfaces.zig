@@ -1,24 +1,24 @@
 // Generated using https://github.com/a2x/cs2-dumper
-// 2026-07-09 09:08:48.606860700 UTC
+// 2026-08-13 10:16:20.233550200 UTC
 
 pub const cs2_dumper = struct {
     pub const interfaces = struct {
         // Module: animationsystem.dll
         pub const animationsystem_dll = struct {
-            pub const AnimationSystemUtils_001: usize = 0x837ED0;
-            pub const AnimationSystem_001: usize = 0x82FDF0;
+            pub const AnimationSystemUtils_001: usize = 0x837F10;
+            pub const AnimationSystem_001: usize = 0x82FE30;
         };
         // Module: client.dll
         pub const client_dll = struct {
-            pub const ClientBugBugServic001_Client: usize = 0x2092790;
-            pub const ClientToolsInfo_001: usize = 0x2092760;
-            pub const EmptyWorldService001_Client: usize = 0x206E480;
-            pub const GameClientExports001: usize = 0x208F400;
-            pub const LegacyGameUI001: usize = 0x20A2D00;
-            pub const Source2Client002: usize = 0x239D6D0;
-            pub const Source2ClientConfig001: usize = 0x230AA00;
-            pub const Source2ClientPrediction001: usize = 0x23A3140;
-            pub const Source2ClientUI001: usize = 0x20A1210;
+            pub const ClientBugBugServic001_Client: usize = 0x2098810;
+            pub const ClientToolsInfo_001: usize = 0x20987E0;
+            pub const EmptyWorldService001_Client: usize = 0x20744E0;
+            pub const GameClientExports001: usize = 0x2095480;
+            pub const LegacyGameUI001: usize = 0x20A8D60;
+            pub const Source2Client002: usize = 0x23A38D0;
+            pub const Source2ClientConfig001: usize = 0x2310C40;
+            pub const Source2ClientPrediction001: usize = 0x23A9020;
+            pub const Source2ClientUI001: usize = 0x20A7280;
         };
         // Module: engine2.dll
         pub const engine2_dll = struct {
@@ -59,8 +59,8 @@ pub const cs2_dumper = struct {
         };
         // Module: filesystem_stdio.dll
         pub const filesystem_stdio_dll = struct {
-            pub const VAsyncFileSystem2_001: usize = 0x211600;
-            pub const VFileSystem017: usize = 0x2113C0;
+            pub const VAsyncFileSystem2_001: usize = 0x213600;
+            pub const VFileSystem017: usize = 0x2133C0;
         };
         // Module: host.dll
         pub const host_dll = struct {
@@ -89,7 +89,7 @@ pub const cs2_dumper = struct {
         // Module: matchmaking.dll
         pub const matchmaking_dll = struct {
             pub const GameTypes001: usize = 0x1ADF80;
-            pub const MATCHFRAMEWORK_001: usize = 0x1B5F00;
+            pub const MATCHFRAMEWORK_001: usize = 0x1B6020;
         };
         // Module: materialsystem2.dll
         pub const materialsystem2_dll = struct {
@@ -116,7 +116,7 @@ pub const cs2_dumper = struct {
         };
         // Module: panorama.dll
         pub const panorama_dll = struct {
-            pub const PanoramaUIEngine001: usize = 0x50ED60;
+            pub const PanoramaUIEngine001: usize = 0x50FD60;
         };
         // Module: panorama_text_pango.dll
         pub const panorama_text_pango_dll = struct {
@@ -128,11 +128,11 @@ pub const cs2_dumper = struct {
         };
         // Module: particles.dll
         pub const particles_dll = struct {
-            pub const ParticleSystemMgr003: usize = 0x5FEAD0;
+            pub const ParticleSystemMgr003: usize = 0x5FEAC0;
         };
         // Module: pulse_system.dll
         pub const pulse_system_dll = struct {
-            pub const IPulseSystem_001: usize = 0x219710;
+            pub const IPulseSystem_001: usize = 0x219750;
         };
         // Module: rendersystemdx11.dll
         pub const rendersystemdx11_dll = struct {
@@ -161,23 +161,23 @@ pub const cs2_dumper = struct {
         };
         // Module: server.dll
         pub const server_dll = struct {
-            pub const EmptyWorldService001_Server: usize = 0x1C36F60;
-            pub const EntitySubclassUtilsV001: usize = 0x1BE6B50;
-            pub const NavGameTest001: usize = 0x1CAA070;
-            pub const ServerToolsInfo_001: usize = 0x1C70928;
-            pub const Source2GameClients001: usize = 0x1C6FB10;
-            pub const Source2GameDirector001: usize = 0x1DF1240;
-            pub const Source2GameEntities001: usize = 0x1C700D0;
-            pub const Source2Server001: usize = 0x1C6FF20;
-            pub const Source2ServerConfig001: usize = 0x1F5A578;
-            pub const customnavsystem001: usize = 0x1BCAFA8;
+            pub const EmptyWorldService001_Server: usize = 0x1C3DFB0;
+            pub const EntitySubclassUtilsV001: usize = 0x1BEDB10;
+            pub const NavGameTest001: usize = 0x1CB10E0;
+            pub const ServerToolsInfo_001: usize = 0x1C779A8;
+            pub const Source2GameClients001: usize = 0x1C76B90;
+            pub const Source2GameDirector001: usize = 0x1DF8380;
+            pub const Source2GameEntities001: usize = 0x1C77150;
+            pub const Source2Server001: usize = 0x1C76FA0;
+            pub const Source2ServerConfig001: usize = 0x1F61528;
+            pub const customnavsystem001: usize = 0x1BD1F58;
         };
         // Module: soundsystem.dll
         pub const soundsystem_dll = struct {
-            pub const SoundBugBugService001_Client: usize = 0x54BDB0;
-            pub const SoundOpSystem001: usize = 0x54BC90;
-            pub const SoundOpSystemEdit001: usize = 0x54BBA0;
-            pub const SoundSystem001: usize = 0x54B600;
+            pub const SoundBugBugService001_Client: usize = 0x54BD80;
+            pub const SoundOpSystem001: usize = 0x54BC60;
+            pub const SoundOpSystemEdit001: usize = 0x54BB70;
+            pub const SoundSystem001: usize = 0x54B5D0;
             pub const VMixEditTool001: usize = 0x594945F;
         };
         // Module: steamaudio.dll

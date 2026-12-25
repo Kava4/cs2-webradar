@@ -1,18 +1,18 @@
 {
   "animationsystem.dll": {
-    "AnimationSystemUtils_001": 8617680,
-    "AnimationSystem_001": 8584688
+    "AnimationSystemUtils_001": 8617744,
+    "AnimationSystem_001": 8584752
   },
   "client.dll": {
-    "ClientBugBugServic001_Client": 34154384,
-    "ClientToolsInfo_001": 34154336,
-    "EmptyWorldService001_Client": 34006144,
-    "GameClientExports001": 34141184,
-    "LegacyGameUI001": 34221312,
-    "Source2Client002": 37344976,
-    "Source2ClientConfig001": 36743680,
-    "Source2ClientPrediction001": 37368128,
-    "Source2ClientUI001": 34214416
+    "ClientBugBugServic001_Client": 34179088,
+    "ClientToolsInfo_001": 34179040,
+    "EmptyWorldService001_Client": 34030816,
+    "GameClientExports001": 34165888,
+    "LegacyGameUI001": 34245984,
+    "Source2Client002": 37370064,
+    "Source2ClientConfig001": 36768832,
+    "Source2ClientPrediction001": 37392416,
+    "Source2ClientUI001": 34239104
   },
   "engine2.dll": {
     "BenchmarkService001": 6378272,
@@ -51,8 +51,8 @@
     "VProfService_001": 6380368
   },
   "filesystem_stdio.dll": {
-    "VAsyncFileSystem2_001": 2168320,
-    "VFileSystem017": 2167744
+    "VAsyncFileSystem2_001": 2176512,
+    "VFileSystem017": 2175936
   },
   "host.dll": {
     "DebugDrawQueueManager001": 1302688,
@@ -76,7 +76,7 @@
   },
   "matchmaking.dll": {
     "GameTypes001": 1761152,
-    "MATCHFRAMEWORK_001": 1793792
+    "MATCHFRAMEWORK_001": 1794080
   },
   "materialsystem2.dll": {
     "FontManager_001": 1428400,
@@ -98,7 +98,7 @@
     "SerializedEntitiesVersion001": 2646096
   },
   "panorama.dll": {
-    "PanoramaUIEngine001": 5303648
+    "PanoramaUIEngine001": 5307744
   },
   "panorama_text_pango.dll": {
     "PanoramaTextServices001": 2853328
@@ -107,10 +107,10 @@
     "PanoramaUIClient001": 2707984
   },
   "particles.dll": {
-    "ParticleSystemMgr003": 6286032
+    "ParticleSystemMgr003": 6286016
   },
   "pulse_system.dll": {
-    "IPulseSystem_001": 2201360
+    "IPulseSystem_001": 2201424
   },
   "rendersystemdx11.dll": {
     "RenderDeviceMgr001": 4375888,
@@ -133,22 +133,22 @@
     "SchemaSystem_001": 481072
   },
   "server.dll": {
-    "EmptyWorldService001_Server": 29585248,
-    "EntitySubclassUtilsV001": 29256528,
-    "NavGameTest001": 30056560,
-    "ServerToolsInfo_001": 29821224,
-    "Source2GameClients001": 29817616,
-    "Source2GameDirector001": 31396416,
-    "Source2GameEntities001": 29819088,
-    "Source2Server001": 29818656,
-    "Source2ServerConfig001": 32875896,
-    "customnavsystem001": 29142952
+    "EmptyWorldService001_Server": 29614000,
+    "EntitySubclassUtilsV001": 29285136,
+    "NavGameTest001": 30085344,
+    "ServerToolsInfo_001": 29850024,
+    "Source2GameClients001": 29846416,
+    "Source2GameDirector001": 31425408,
+    "Source2GameEntities001": 29847888,
+    "Source2Server001": 29847456,
+    "Source2ServerConfig001": 32904488,
+    "customnavsystem001": 29171544
   },
   "soundsystem.dll": {
-    "SoundBugBugService001_Client": 5553584,
-    "SoundOpSystem001": 5553296,
-    "SoundOpSystemEdit001": 5553056,
-    "SoundSystem001": 5551616,
+    "SoundBugBugService001_Client": 5553536,
+    "SoundOpSystem001": 5553248,
+    "SoundOpSystemEdit001": 5553008,
+    "SoundSystem001": 5551568,
     "VMixEditTool001": 93623391
   },
   "steamaudio.dll": {

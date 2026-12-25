@@ -1,5 +1,5 @@
 // Generated using https://github.com/a2x/cs2-dumper
-// 2026-07-09 09:08:48.606860700 UTC
+// 2026-08-13 10:16:20.233550200 UTC
 
 #pragma once
 
@@ -10,23 +10,23 @@ namespace cs2_dumper {
     namespace offsets {
         // Module: client.dll
         namespace client_dll {
-            constexpr std::ptrdiff_t dwCSGOInput = 0x23B85E0;
-            constexpr std::ptrdiff_t dwEntityList = 0x254DE50;
-            constexpr std::ptrdiff_t dwGameEntitySystem = 0x254DE50;
+            constexpr std::ptrdiff_t dwCSGOInput = 0x23BEB20;
+            constexpr std::ptrdiff_t dwEntityList = 0x2554050;
+            constexpr std::ptrdiff_t dwGameEntitySystem = 0x2554050;
             constexpr std::ptrdiff_t dwGameEntitySystem_highestEntityIndex = 0x2090;
-            constexpr std::ptrdiff_t dwGameRules = 0x23A29D8;
-            constexpr std::ptrdiff_t dwGlobalVars = 0x208ED60;
-            constexpr std::ptrdiff_t dwGlowManager = 0x239F708;
-            constexpr std::ptrdiff_t dwLocalPlayerController = 0x237DBA0;
-            constexpr std::ptrdiff_t dwLocalPlayerPawn = 0x23A3238;
-            constexpr std::ptrdiff_t dwPlantedC4 = 0x236D678;
-            constexpr std::ptrdiff_t dwPrediction = 0x23A3140;
-            constexpr std::ptrdiff_t dwSensitivity = 0x23A0228;
+            constexpr std::ptrdiff_t dwGameRules = 0x23A8BD8;
+            constexpr std::ptrdiff_t dwGlobalVars = 0x2094D38;
+            constexpr std::ptrdiff_t dwGlowManager = 0x23A5908;
+            constexpr std::ptrdiff_t dwLocalPlayerController = 0x2383DB0;
+            constexpr std::ptrdiff_t dwLocalPlayerPawn = 0x23A9118;
+            constexpr std::ptrdiff_t dwPlantedC4 = 0x2373898;
+            constexpr std::ptrdiff_t dwPrediction = 0x23A9020;
+            constexpr std::ptrdiff_t dwSensitivity = 0x23A6428;
             constexpr std::ptrdiff_t dwSensitivity_sensitivity = 0x58;
-            constexpr std::ptrdiff_t dwViewAngles = 0x23B8C68;
-            constexpr std::ptrdiff_t dwViewMatrix = 0x23A8340;
-            constexpr std::ptrdiff_t dwViewRender = 0x23A8398;
-            constexpr std::ptrdiff_t dwWeaponC4 = 0x231B9D0;
+            constexpr std::ptrdiff_t dwViewAngles = 0x23BF1A8;
+            constexpr std::ptrdiff_t dwViewMatrix = 0x23AE550;
+            constexpr std::ptrdiff_t dwViewRender = 0x23AE5A8;
+            constexpr std::ptrdiff_t dwWeaponC4 = 0x2321DA0;
         }
         // Module: engine2.dll
         namespace engine2_dll {
@@ -52,7 +52,7 @@ namespace cs2_dumper {
         }
         // Module: soundsystem.dll
         namespace soundsystem_dll {
-            constexpr std::ptrdiff_t dwSoundSystem = 0x54B600;
+            constexpr std::ptrdiff_t dwSoundSystem = 0x54B5D0;
             constexpr std::ptrdiff_t dwSoundSystem_engineViewData = 0x7C;
         }
     }
