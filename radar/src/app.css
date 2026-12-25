@@ -7,30 +7,38 @@
 @font-face {
   font-family: "TASAOrbiter";
   src: url("./assets/typefaces/TASAOrbiterVF.woff2");
+  font-display: swap;
+  font-weight: 100 900;
 }
 
 /* ─── Design Tokens ─────────────────────────────────────────────────────────── */
 :root {
-  /* Core palette */
-  --bg-base:        #080b0f;
-  --bg-panel:       #0d1117;
-  --bg-card:        #111620;
-  --bg-card-hover:  #161c28;
-  --bg-border:      #1e2736;
-  --bg-border-dim:  #151c27;
+  /* Atmosphere — cool charcoal, AimSync blue accent (matches desktop launcher) */
+  --bg-base:        #06090e;
+  --bg-panel:       rgba(10, 14, 20, 0.92);
+  --bg-card:        #0e141c;
+  --bg-card-hover:  #131b26;
+  --bg-border:      #243041;
+  --bg-border-dim:  #171e2a;
+  --bg-wash:        #0a1018;
+
+  --accent:         #0084ff;
+  --accent-soft:    rgba(0, 132, 255, 0.14);
+  --accent-line:    rgba(0, 132, 255, 0.35);
+  --accent-text:    #4aa3ff;
 
   /* Team colors */
   --t-color:        #f5a623;
-  --t-dim:          rgba(245,166,35,0.12);
-  --t-border:       rgba(245,166,35,0.22);
+  --t-dim:          rgba(245, 166, 35, 0.12);
+  --t-border:       rgba(245, 166, 35, 0.22);
   --ct-color:       #0084ff;
-  --ct-dim:         rgba(0,132,255,0.12);
-  --ct-border:      rgba(0,132,255,0.22);
+  --ct-dim:         rgba(0, 132, 255, 0.12);
+  --ct-border:      rgba(0, 132, 255, 0.22);
 
   /* Text */
-  --text-primary:   #ffffff;
-  --text-secondary: #c2c2c2;
-  --text-muted:     #2e3d50;
+  --text-primary:   #f4f7fb;
+  --text-secondary: #9aabbd;
+  --text-muted:     #4a5d73;
 
   /* Status */
   --hp-high:   #3dd68c;
@@ -39,8 +47,10 @@
   --money:     #3dd68c;
 
   /* Sizing */
-  --card-radius: 6px;
-  --panel-radius: 8px;
+  --card-radius: 4px;
+  --panel-radius: 6px;
+  --font-display: "Syne", "Rajdhani", ui-sans-serif, sans-serif;
+  --font-body: "Rajdhani", "TASAOrbiter", ui-sans-serif, sans-serif;
 }
 
 /* ─── Reset & Base ──────────────────────────────────────────────────────────── */
@@ -57,9 +67,150 @@ html, body {
 }
 
 body {
-  font-family: "TASAOrbiter", "Rajdhani", ui-monospace, monospace;
+  font-family: var(--font-body);
   color: var(--text-primary);
-  background: var(--bg-base);
+  background:
+    radial-gradient(1200px 600px at 12% -10%, rgba(0, 132, 255, 0.16), transparent 55%),
+    radial-gradient(900px 500px at 88% 0%, rgba(245, 166, 35, 0.06), transparent 50%),
+    linear-gradient(180deg, #0a1018 0%, var(--bg-base) 42%, #05070b 100%);
+  background-attachment: fixed;
+  min-height: 100%;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* Soft grid texture — brand atmosphere without clutter */
+.app-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.app-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.35;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 20%, transparent 75%);
+}
+
+.app-shell > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── Top bar ───────────────────────────────────────────────────────────────── */
+.topbar {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px;
+  flex-shrink: 0;
+  z-index: 100;
+  min-height: 56px;
+  background:
+    linear-gradient(180deg, rgba(12, 18, 28, 0.96), rgba(8, 12, 18, 0.88));
+  border-bottom: 1px solid var(--bg-border-dim);
+  backdrop-filter: blur(12px);
+  animation: topbarIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent-line), transparent);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  display: block;
+  flex-shrink: 0;
+  border: 1px solid var(--accent-line);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.brand-wordmark {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.brand-wordmark .aim { color: var(--text-primary); }
+.brand-wordmark .sync { color: var(--accent-text); }
+
+.brand-sub {
+  margin-top: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: end;
+}
+
+.toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid var(--bg-border-dim);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  letter-spacing: 0.04em;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.toolbar-btn:hover {
+  border-color: var(--bg-border);
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.toolbar-btn.danger {
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #f87171;
+}
+
+.toolbar-btn.danger:hover {
+  border-color: rgba(239, 68, 68, 0.6);
+  background: rgba(239, 68, 68, 0.08);
 }
 
 /* ─── Scrollbar ─────────────────────────────────────────────────────────────── */
@@ -89,15 +240,31 @@ body {
   align-items: stretch;
   overflow: hidden;
   border-radius: var(--card-radius);
-  background: var(--bg-card);
+  background: linear-gradient(135deg, var(--bg-card) 0%, #0c1219 100%);
   border: 1px solid var(--bg-border-dim);
-  transition: border-color 0.2s, background 0.2s;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
   min-height: 72px;
+}
+
+.player-card::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity 0.2s;
 }
 
 .player-card:hover {
   background: var(--bg-card-hover);
   border-color: var(--bg-border);
+}
+
+.player-card:hover::before {
+  opacity: 0.8;
 }
 
 .player-card.dead {
@@ -112,7 +279,8 @@ body {
   border-radius: var(--panel-radius);
   overflow: hidden;
   border: 1px solid var(--bg-border);
-  background: var(--bg-panel);
+  background: rgba(10, 14, 20, 0.75);
+  backdrop-filter: blur(8px);
 }
 
 /* ─── Settings panel ────────────────────────────────────────────────────────── */
@@ -120,7 +288,7 @@ body {
   background: var(--bg-panel);
   border: 1px solid var(--bg-border);
   border-radius: var(--panel-radius);
-  box-shadow: 0 16px 48px rgba(0,0,0,0.7);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
 }
 
 /* ─── Utility: hairline separator ──────────────────────────────────────────── */
@@ -129,7 +297,7 @@ body {
   background: var(--bg-border-dim);
 }
 
-/* ─── Pulse animations ──────────────────────────────────────────────────────── */
+/* ─── Animations ────────────────────────────────────────────────────────────── */
 @keyframes pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.55; }
@@ -144,10 +312,83 @@ body {
   to { transform: rotate(360deg); }
 }
 
+@keyframes topbarIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes waitIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes radarSweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 .animate-spin { animation: spin 1s linear infinite; }
 .animate-pulse { animation: pulse 1.8s ease-in-out infinite; }
 
-/* ─── Connecting screen ─────────────────────────────────────────────────────── */
+/* ─── Waiting / connecting ──────────────────────────────────────────────────── */
+.waiting-screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  gap: 18px;
+  text-align: center;
+  animation: waitIn 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.waiting-orb {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 1px solid var(--accent-line);
+  background:
+    radial-gradient(circle at 40% 35%, rgba(0, 132, 255, 0.25), transparent 55%),
+    rgba(0, 132, 255, 0.06);
+  display: grid;
+  place-items: center;
+}
+
+.waiting-orb::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  border-top-color: var(--accent);
+  animation: radarSweep 1.4s linear infinite;
+}
+
+.waiting-brand {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.waiting-brand .sync { color: var(--accent-text); }
+
+.waiting-copy {
+  color: var(--text-secondary);
+  font-size: 14px;
+  max-width: 380px;
+  line-height: 1.55;
+}
+
+.waiting-hint {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
 .connecting-ring {
   width: 44px;
   height: 44px;
@@ -155,6 +396,19 @@ body {
   border-top-color: var(--ct-color);
   border-radius: 50%;
   animation: spin 0.9s linear infinite;
+}
+
+/* ─── Team tabs (mobile) ────────────────────────────────────────────────────── */
+.team-tab {
+  flex: 1;
+  padding: 8px 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.12s, background 0.12s, color 0.12s;
+  background: transparent;
 }
 
 /* ─── Touch ─────────────────────────────────────────────────────────────────── */

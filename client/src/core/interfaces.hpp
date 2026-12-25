@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 
 class c_schema_system;
 class c_game_entity_system;

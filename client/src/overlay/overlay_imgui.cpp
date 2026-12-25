@@ -17,11 +17,13 @@
 #include <cctype>
 #include <cfloat>
 #include <algorithm>
+#include <chrono>
 #include <deque>
 #include <filesystem>
 #include <fstream>
 #include <functional>
 #include <future>
+#include <memory>
 #include <mutex>
 #include <condition_variable>
 #include <unordered_map>
@@ -43,27 +45,31 @@ namespace
 {
 	constexpr float k_pi = 3.14159265358979323846f;
 
-	constexpr float ACCENT_R = 220.f / 255.f;
-	constexpr float ACCENT_G = 190.f / 255.f;
-	constexpr float ACCENT_B = 80.f / 255.f;
+	// AimSync brand blue (#0084ff) — matches launcher + web radar
+	constexpr float ACCENT_R = 0.f / 255.f;
+	constexpr float ACCENT_G = 132.f / 255.f;
+	constexpr float ACCENT_B = 255.f / 255.f;
 
-	constexpr ImU32 COL_RADAR_BG = IM_COL32(16, 16, 16, 175);
-	constexpr ImU32 COL_RADAR_BORDER = IM_COL32(220, 190, 80, 255);
+	constexpr ImU32 COL_RADAR_BG = IM_COL32(8, 12, 18, 180);
+	constexpr ImU32 COL_RADAR_BORDER = IM_COL32(0, 132, 255, 220);
 	constexpr ImU32 COL_RADAR_ARROW = IM_COL32(255, 255, 255, 240);
-	constexpr ImU32 COL_LOCAL_PLAYER = IM_COL32(234, 221, 64, 255);
+	constexpr ImU32 COL_HINT = IM_COL32(74, 163, 255, 200);
+
+	constexpr int k_overlay_layout_version = 2;
 
 	float g_radar_x = 24.f;
 	float g_radar_y = 24.f;
 	float g_radar_size = 240.f;
 	float g_list_x = 24.f;
-	float g_list_w = 360.f;
-	float g_list_y = -1.f;
+	float g_list_w = 280.f;
+	float g_list_y = -1.f; // < 0 = dock under radar
 	float g_map_opacity = 0.92f;
-	bool g_radar_full_map = false;
+	bool g_radar_full_map = true;
 	bool g_show_enemy_list = true;
 	bool g_show_view_cones = true;
 	bool g_show_grenades = true;
 	bool g_show_bomb_marker = true;
+	bool g_show_enemy_money = false;
 	bool g_radar_rotate = true;
 	float g_zoom = 2.8f;
 
@@ -86,10 +92,8 @@ namespace
 	std::atomic<bool> g_running{ false };
 	std::atomic<bool> g_visible{ true };
 	bool g_settings_open = false;
-	bool g_f8_prev = false;
 	bool g_f9_prev = false;
 	bool g_del_prev = false;
-	bool g_m_prev = false;
 	bool g_overlay_shown = false;
 	bool g_dwm_alpha = true;
 
@@ -101,7 +105,7 @@ namespace
 	int g_win_h = 0;
 	std::thread g_msg_thread;
 	std::mutex g_data_mtx;
-	nlohmann::json g_frame_data = nlohmann::json::object();
+	std::shared_ptr<const nlohmann::json> g_frame_ptr;
 
 	ID3D11Device* g_device = nullptr;
 	ID3D11DeviceContext* g_ctx = nullptr;
@@ -232,8 +236,43 @@ namespace
 		apply_passive_overlay_window(hwnd);
 	}
 
+	void steal_overlay_focus()
+	{
+		if (!g_hwnd)
+			return;
+
+		ClipCursor(nullptr);
+		ReleaseCapture();
+
+		const HWND fg = GetForegroundWindow();
+		if (fg == g_hwnd)
+			return;
+
+		DWORD fg_tid = 0;
+		const DWORD our_tid = GetCurrentThreadId();
+		if (fg)
+			fg_tid = GetWindowThreadProcessId(fg, nullptr);
+
+		if (fg_tid && fg_tid != our_tid)
+			AttachThreadInput(fg_tid, our_tid, TRUE);
+
+		SetForegroundWindow(g_hwnd);
+		SetFocus(g_hwnd);
+		SetActiveWindow(g_hwnd);
+		BringWindowToTop(g_hwnd);
+
+		if (fg_tid && fg_tid != our_tid)
+			AttachThreadInput(fg_tid, our_tid, FALSE);
+	}
+
 	void apply_interactive_settings_window(HWND hwnd)
 	{
+		SetClassLongPtrW(hwnd, GCLP_HBRBACKGROUND, reinterpret_cast<LONG_PTR>(GetStockObject(BLACK_BRUSH)));
+		SetClassLongPtrW(hwnd, GCLP_HCURSOR, reinterpret_cast<LONG_PTR>(LoadCursor(nullptr, IDC_ARROW)));
+
+		// Per-pixel alpha so empty space stays visible but still receives clicks.
+		// Color-key punches holes: those pixels click through to CS2 and the game
+		// recaptures the mouse.
 		const MARGINS margins{ -1, -1, -1, -1 };
 		DwmExtendFrameIntoClientArea(hwnd, &margins);
 
@@ -244,23 +283,8 @@ namespace
 		SetLayeredWindowAttributes(hwnd, 0, 255, LWA_ALPHA);
 		g_dwm_alpha = true;
 
-		ClipCursor(nullptr);
-
-		const HWND fg = GetForegroundWindow();
-		DWORD fg_tid = 0;
-		DWORD our_tid = GetCurrentThreadId();
-		if (fg)
-			fg_tid = GetWindowThreadProcessId(fg, nullptr);
-
-		if (fg_tid && fg_tid != our_tid)
-			AttachThreadInput(fg_tid, our_tid, TRUE);
-
-		SetForegroundWindow(hwnd);
-		SetFocus(hwnd);
-		SetActiveWindow(hwnd);
-
-		if (fg_tid && fg_tid != our_tid)
-			AttachThreadInput(fg_tid, our_tid, FALSE);
+		while (ShowCursor(TRUE) < 0) {}
+		steal_overlay_focus();
 	}
 
 	template<typename T>
@@ -421,7 +445,7 @@ namespace
 	{
 		if (g_list_y >= 0.f)
 			return g_list_y;
-		return g_radar_y + g_radar_size + 12.f;
+		return g_radar_y + g_radar_size + 10.f;
 	}
 
 	void load_overlay_settings()
@@ -440,8 +464,8 @@ namespace
 			g_radar_size = j.value("radar_size", g_radar_size);
 			g_list_x = j.value("list_x", g_list_x);
 			g_list_w = j.value("list_w", g_list_w);
-			if (g_list_w < 340.f)
-				g_list_w = 340.f;
+			if (g_list_w < 260.f)
+				g_list_w = 260.f;
 			g_map_opacity = j.value("map_opacity", g_map_opacity);
 			g_radar_full_map = j.value("radar_full_map", g_radar_full_map);
 			g_list_y = j.value("list_y", g_list_y);
@@ -449,7 +473,16 @@ namespace
 			g_show_view_cones = j.value("show_view_cones", g_show_view_cones);
 			g_show_grenades = j.value("show_grenades", g_show_grenades);
 			g_show_bomb_marker = j.value("show_bomb_marker", g_show_bomb_marker);
+			g_show_enemy_money = j.value("show_enemy_money", g_show_enemy_money);
 			g_radar_rotate = j.value("radar_rotate", true);
+			if (j.value("layout_version", 0) < k_overlay_layout_version)
+			{
+				g_radar_x = 24.f;
+				g_radar_y = 24.f;
+				g_list_x = 24.f;
+				g_list_y = -1.f;
+				g_radar_full_map = true;
+			}
 		}
 		catch (...)
 		{
@@ -477,21 +510,15 @@ namespace
 			{ "show_view_cones", g_show_view_cones },
 			{ "show_grenades", g_show_grenades },
 			{ "show_bomb_marker", g_show_bomb_marker },
+			{ "show_enemy_money", g_show_enemy_money },
 			{ "radar_rotate", g_radar_rotate },
+			{ "layout_version", k_overlay_layout_version },
 		};
 
 		std::ofstream file(path);
 		if (!file.is_open())
 			return;
 		file << j.dump(4);
-	}
-
-	bool key_edge(int vk, bool& prev)
-	{
-		const bool down = (GetAsyncKeyState(vk) & 0x8000) != 0;
-		const bool edge = down && !prev;
-		prev = down;
-		return edge;
 	}
 
 	void set_settings_mode(bool open)
@@ -516,15 +543,6 @@ namespace
 
 	void poll_hotkeys()
 	{
-		const bool f8 = (GetAsyncKeyState(VK_F8) & 0x8000) != 0;
-		if (f8 && !g_f8_prev)
-		{
-			g_visible = !g_visible;
-			if (!g_visible && g_settings_open)
-				set_settings_mode(false);
-		}
-		g_f8_prev = f8;
-
 		const bool del = (GetAsyncKeyState(VK_DELETE) & 0x8000) != 0;
 		if (del && !g_del_prev)
 			set_settings_mode(!g_settings_open);
@@ -534,9 +552,6 @@ namespace
 		if (f9 && !g_f9_prev)
 			set_settings_mode(!g_settings_open);
 		g_f9_prev = f9;
-
-		if (g_settings_open && key_edge('M', g_m_prev))
-			g_radar_full_map = !g_radar_full_map;
 	}
 
 	bool read_map_meta(const std::filesystem::path& json_path, map_meta_t& meta)
@@ -1180,7 +1195,9 @@ namespace
 				return 0.f;
 			return g_smooth_local_eye - entity_eye;
 		}
-		return 270.f - entity_eye;
+		// Web radar: CSS rotate(270 - eye) on a sprite whose forward is down.
+		// Overlay 0° is screen-up, so match that visual with 90 - eye.
+		return 90.f - entity_eye;
 	}
 
 	float smooth_exp(float current, float target, float speed)
@@ -1201,20 +1218,9 @@ namespace
 	ImU32 player_dot_border_color(const nlohmann::json& player, int local_team, bool dead)
 	{
 		const int team = player.value("m_team", 0);
-		if (player.value("m_is_local", false) && !dead)
-			return COL_LOCAL_PLAYER;
 		if (team == local_team && team != 0)
 			return ally_color(player.value("m_color", 0), dead ? 0.45f : 1.f);
 		return dead ? IM_COL32(255, 68, 68, 110) : IM_COL32(255, 68, 68, 255);
-	}
-
-	ImU32 player_dot_fill_color(bool is_local, bool dead)
-	{
-		if (dead)
-			return IM_COL32(10, 14, 26, 90);
-		if (is_local)
-			return IM_COL32(234, 221, 64, 255);
-		return IM_COL32(10, 14, 26, 235);
 	}
 
 	ImU32 hp_color_u32(int hp)
@@ -1489,15 +1495,18 @@ namespace
 		const std::string avatar_url = player.value("m_avatar_url", "");
 		const std::string model = player.value("m_model_name", "");
 		const ImVec2 max(pos.x + size, pos.y + size);
-		const float radius = size * 0.5f;
-		const ImU32 tint = dead ? IM_COL32(140, 140, 140, 200) : IM_COL32(255, 255, 255, 255);
+		constexpr float rounding = 3.f;
+		const ImU32 tint = dead ? IM_COL32(150, 150, 150, 210) : IM_COL32(255, 255, 255, 255);
+
+		dl->AddRectFilled(pos, max, IM_COL32(18, 22, 30, 230), rounding);
 
 		if (ID3D11ShaderResourceView* av = get_avatar_srv(avatar_url))
 		{
 			dl->AddImageRounded(reinterpret_cast<ImTextureID>(av), pos, max,
-				ImVec2(0, 0), ImVec2(1, 1), tint, radius);
+				ImVec2(0, 0), ImVec2(1, 1), tint, rounding);
 			if (dead)
-				dl->AddRectFilled(pos, max, IM_COL32(0, 0, 0, 130), radius);
+				dl->AddRectFilled(pos, max, IM_COL32(0, 0, 0, 120), rounding);
+			dl->AddRect(pos, max, IM_COL32(255, 255, 255, dead ? 28 : 45), rounding, 0, 1.f);
 			return;
 		}
 
@@ -1505,25 +1514,26 @@ namespace
 		{
 			draw_tinted_icon(dl, character, pos, size, tint);
 			if (dead)
-				dl->AddRectFilled(pos, max, IM_COL32(0, 0, 0, 130), radius);
+				dl->AddRectFilled(pos, max, IM_COL32(0, 0, 0, 120), rounding);
+			dl->AddRect(pos, max, IM_COL32(255, 255, 255, dead ? 28 : 45), rounding, 0, 1.f);
 			return;
 		}
 
-		dl->AddCircleFilled(ImVec2(pos.x + radius, pos.y + radius), radius, IM_COL32(14, 16, 20, 255));
 		const std::string name = player.value("m_name", "?");
-		const char letter[2] = { name.empty() ? '?' : static_cast<char>(std::toupper(name[0])), '\0' };
+		const char letter[2] = { name.empty() ? '?' : static_cast<char>(std::toupper(static_cast<unsigned char>(name[0]))), '\0' };
 		const ImVec2 ts = ImGui::CalcTextSize(letter);
 		dl->AddText(ImVec2(pos.x + (size - ts.x) * 0.5f, pos.y + (size - ts.y) * 0.5f),
-			IM_COL32(255, 255, 255, dead ? 70 : 130), letter);
+			IM_COL32(210, 220, 235, dead ? 80 : 170), letter);
+		dl->AddRect(pos, max, IM_COL32(0, 132, 255, dead ? 40 : 70), rounding, 0, 1.f);
 	}
 
 	void draw_enemy_row(ImDrawList* dl, const ImVec2& row_min, float row_w, const nlohmann::json& player)
 	{
-		constexpr float row_h = 44.f;
-		constexpr float money_w = 58.f;
-		constexpr float money_gap = 6.f;
-		constexpr float status_w = 72.f;
-		constexpr float bar_h = 3.f;
+		constexpr float row_h = 40.f;
+		constexpr float bar_h = 4.f;
+		constexpr float pad = 6.f;
+		constexpr float rounding = 4.f;
+
 		const bool dead = player.value("m_is_dead", false);
 		const int hp = player.value("m_health", 0);
 		const int money = player.value("m_money", 0);
@@ -1537,110 +1547,106 @@ namespace
 		const bool has_helmet = player.value("m_has_helmet", false);
 		const bool has_bomb = !dead && player.value("m_has_bomb", false);
 
+		const float money_w = g_show_enemy_money ? 52.f : 0.f;
+		const float money_gap = g_show_enemy_money ? 6.f : 0.f;
 		const float main_w = row_w - money_w - money_gap;
+
 		const ImVec2 main_min = row_min;
 		const ImVec2 main_max(row_min.x + main_w, row_min.y + row_h);
-		const ImVec2 money_min(main_max.x + money_gap, row_min.y);
-		const ImVec2 money_max(row_min.x + row_w, row_min.y + row_h);
 
-		const float alpha = dead ? 0.52f : 1.f;
-		const ImU32 icon_col = IM_COL32(255, 255, 255, static_cast<int>(235 * alpha));
-		const ImU32 text_col = IM_COL32(245, 247, 250, static_cast<int>(255 * alpha));
-		const ImU32 dim_col = IM_COL32(245, 247, 250, static_cast<int>(120 * alpha));
+		const float alpha = dead ? 0.45f : 1.f;
+		const ImU32 icon_col = IM_COL32(230, 235, 245, static_cast<int>(220 * alpha));
+		const ImU32 text_col = IM_COL32(245, 248, 252, static_cast<int>(255 * alpha));
+		const ImU32 dim_col = IM_COL32(180, 190, 205, static_cast<int>(140 * alpha));
 
-		const float avatar_sz = 28.f;
-		const float pad = 5.f;
-		const float content_h = row_h - bar_h - 5.f;
+		// AimSync / CS2-style glass row (Lumin-inspired dark panel)
+		dl->AddRectFilled(main_min, main_max, IM_COL32(10, 14, 20, static_cast<int>(210 * alpha)), rounding);
+		dl->AddRect(main_min, main_max, IM_COL32(255, 255, 255, static_cast<int>(18 * alpha)), rounding, 0, 1.f);
+
+		const float content_h = row_h - bar_h - 3.f;
+		const float avatar_sz = 26.f;
 		const ImVec2 avatar_pos(main_min.x + pad, main_min.y + (content_h - avatar_sz) * 0.5f);
 		draw_avatar_tile(dl, avatar_pos, avatar_sz, player, dead);
 
-		const float status_left = main_max.x - status_w;
-		const float name_x = avatar_pos.x + avatar_sz + 6.f;
-		const float weapon_center = (name_x + 78.f + status_left) * 0.5f;
-		const float name_max_w = std::max(54.f, weapon_center - 28.f - name_x);
-		const std::string clipped_name = truncate_text(name.c_str(), name_max_w);
-		dl->AddText(ImVec2(name_x, main_min.y + 5.f), dead ? dim_col : text_col, clipped_name.c_str());
+		const float name_x = avatar_pos.x + avatar_sz + 8.f;
+		const float right_pad = 8.f;
 
-		float weapon_w = 0.f;
-		if (!display_weapon.empty())
+		char hp_txt[8]{};
+		snprintf(hp_txt, sizeof(hp_txt), "%d", dead ? 0 : hp);
+		const ImVec2 hp_ts = ImGui::CalcTextSize(hp_txt);
+		float cursor_x = main_max.x - right_pad - hp_ts.x;
+		dl->AddText(ImVec2(cursor_x, main_min.y + (content_h - hp_ts.y) * 0.5f),
+			dead ? dim_col : text_col, hp_txt);
+
+		cursor_x -= 4.f;
+		if (armor > 0)
 		{
-			ui_icon_t* wpn_icon = get_ui_icon(display_weapon);
-			const float weapon_h = dead ? 16.f : 24.f;
-			weapon_w = 40.f;
-			if (wpn_icon && wpn_icon->height > 0)
-				weapon_w = weapon_h * static_cast<float>(wpn_icon->width) / static_cast<float>(wpn_icon->height);
-			const ImVec2 weapon_pos(weapon_center - weapon_w * 0.5f, main_min.y + (content_h - weapon_h) * 0.5f - 2.f);
-			if (!draw_tinted_icon(dl, wpn_icon, weapon_pos, weapon_h, dead ? dim_col : icon_col))
-				draw_weapon_glyph(dl, weapon_pos, weapon_w, weapon_h, classify_weapon(display_weapon), dead ? dim_col : icon_col);
+			cursor_x -= 14.f;
+			const char* armor_icon = has_helmet ? "kevlar_helmet" : "kevlar";
+			if (!draw_tinted_icon(dl, get_ui_icon(armor_icon), ImVec2(cursor_x, main_min.y + (content_h - 14.f) * 0.5f), 14.f, icon_col))
+			{
+				if (has_helmet)
+					draw_helmet_icon(dl, ImVec2(cursor_x + 7.f, main_min.y + content_h * 0.5f), 12.f, icon_col);
+				else
+					draw_vest_icon(dl, ImVec2(cursor_x + 7.f, main_min.y + content_h * 0.5f), 12.f, icon_col);
+			}
+			cursor_x -= 2.f;
 		}
 
 		if (has_bomb)
 		{
-			const float c4_x = weapon_center + weapon_w * 0.5f + 8.f;
-			draw_c4_carrier_badge(dl, ImVec2(c4_x, main_min.y + (content_h - 16.f) * 0.5f - 1.f), alpha);
+			cursor_x -= 18.f;
+			draw_c4_carrier_badge(dl, ImVec2(cursor_x, main_min.y + (content_h - 16.f) * 0.5f), alpha);
 		}
 
-		if (!dead && player.contains("/m_weapons/m_utilities"_json_pointer))
+		const float status_left = cursor_x - 6.f;
+
+		float weapon_w = 0.f;
+		const float weapon_h = dead ? 14.f : 18.f;
+		if (!display_weapon.empty())
 		{
-			const auto& utils = player["/m_weapons/m_utilities"_json_pointer];
-			if (utils.is_array() && !utils.empty())
-			{
-				float ux = name_x;
-				const float uy = main_min.y + 20.f;
-				constexpr float util_gap = 3.f;
-				for (const auto& util : utils)
-				{
-					if (!util.is_string())
-						continue;
-					const float pill_w = draw_utility_pill(dl, ImVec2(ux, uy), util.get<std::string>(), active_weapon, alpha);
-					if (pill_w > 0.f)
-						ux += pill_w + util_gap;
-				}
-			}
+			ui_icon_t* wpn_icon = get_ui_icon(display_weapon);
+			weapon_w = 36.f;
+			if (wpn_icon && wpn_icon->height > 0)
+				weapon_w = weapon_h * static_cast<float>(wpn_icon->width) / static_cast<float>(wpn_icon->height);
+			weapon_w = std::min(weapon_w, 48.f);
+			const ImVec2 weapon_pos(status_left - weapon_w - 8.f, main_min.y + (content_h - weapon_h) * 0.5f);
+			if (!draw_tinted_icon(dl, wpn_icon, weapon_pos, weapon_h, dead ? dim_col : icon_col))
+				draw_weapon_glyph(dl, weapon_pos, weapon_w, weapon_h, classify_weapon(display_weapon), dead ? dim_col : icon_col);
 		}
 
-		float stat_x = status_left + 2.f;
-		if (armor > 0 && has_helmet)
-		{
-			if (!draw_tinted_icon(dl, get_ui_icon("kevlar_helmet"), ImVec2(stat_x, main_min.y + 12.f), 14.f, icon_col))
-				draw_helmet_icon(dl, ImVec2(stat_x + 7.f, main_min.y + 19.f), 12.f, icon_col);
-			stat_x += 16.f;
-		}
+		const float name_max_w = std::max(40.f, status_left - weapon_w - 16.f - name_x);
+		const std::string clipped_name = truncate_text(name.c_str(), name_max_w);
+		dl->AddText(ImVec2(name_x, main_min.y + (content_h - ImGui::GetFontSize()) * 0.5f - 1.f),
+			dead ? dim_col : text_col, clipped_name.c_str());
 
-		if (armor > 0)
-		{
-			if (!draw_tinted_icon(dl, get_ui_icon("kevlar"), ImVec2(stat_x, main_min.y + 12.f), 14.f, icon_col))
-				draw_vest_icon(dl, ImVec2(stat_x + 7.f, main_min.y + 19.f), 12.f, icon_col);
-			stat_x += 16.f;
-		}
-
-		if (!draw_tinted_icon(dl, get_ui_icon("health"), ImVec2(stat_x, main_min.y + 12.f), 14.f, icon_col))
-			draw_health_cross(dl, ImVec2(stat_x + 7.f, main_min.y + 19.f), 10.f, icon_col);
-		stat_x += 14.f;
-
-		char hp_txt[8]{};
-		snprintf(hp_txt, sizeof(hp_txt), "%d", dead ? 0 : hp);
-		dl->AddText(ImVec2(stat_x, main_min.y + 10.f), dead ? dim_col : text_col, hp_txt);
-
-		char money_txt[16]{};
-		snprintf(money_txt, sizeof(money_txt), "$%d", money);
-		const ImVec2 money_ts = ImGui::CalcTextSize(money_txt);
-		dl->AddRectFilled(money_min, money_max, IM_COL32(8, 28, 16, 255), 2.f);
-		dl->AddText(
-			ImVec2(money_min.x + (money_w - money_ts.x) * 0.5f, money_min.y + (row_h - money_ts.y) * 0.5f),
-			IM_COL32(58, 210, 112, static_cast<int>(255 * alpha)), money_txt);
-
-		const float bar_y = main_max.y - bar_h - 2.f;
+		// Full-width HP bar under row (CS2 teammate list style)
+		const float bar_y = main_max.y - bar_h - 1.f;
 		const ImVec2 bar_min(main_min.x + 2.f, bar_y);
 		const ImVec2 bar_max(main_max.x - 2.f, bar_y + bar_h);
-		dl->AddRect(bar_min, bar_max, IM_COL32(120, 125, 135, static_cast<int>(100 * alpha)), 1.f, 0, 1.f);
+		dl->AddRectFilled(bar_min, bar_max, IM_COL32(55, 60, 70, static_cast<int>(160 * alpha)), 1.f);
 		if (!dead && smooth_hp > 0.5f)
 		{
 			const float pct = std::clamp(smooth_hp / 100.f, 0.f, 1.f);
-			const ImU32 hp_col = scale_alpha(hp_color_u32(static_cast<int>(smooth_hp + 0.5f)), alpha);
+			const ImU32 fill = smooth_hp > 40.f
+				? IM_COL32(210, 215, 225, static_cast<int>(230 * alpha))
+				: scale_alpha(hp_color_u32(static_cast<int>(smooth_hp + 0.5f)), alpha);
 			dl->AddRectFilled(bar_min,
 				ImVec2(bar_min.x + (bar_max.x - bar_min.x) * pct, bar_max.y),
-				hp_col, 1.f);
+				fill, 1.f);
+		}
+
+		if (g_show_enemy_money)
+		{
+			const ImVec2 money_min(main_max.x + money_gap, row_min.y);
+			const ImVec2 money_max(row_min.x + row_w, row_min.y + row_h);
+			char money_txt[16]{};
+			snprintf(money_txt, sizeof(money_txt), "$%d", money);
+			const ImVec2 money_ts = ImGui::CalcTextSize(money_txt);
+			dl->AddRectFilled(money_min, money_max, IM_COL32(12, 16, 22, 210), rounding);
+			dl->AddText(
+				ImVec2(money_min.x + (money_w - money_ts.x) * 0.5f, money_min.y + (row_h - money_ts.y) * 0.5f),
+				IM_COL32(160, 175, 195, static_cast<int>(230 * alpha)), money_txt);
 		}
 	}
 
@@ -1713,15 +1719,29 @@ namespace
 
 			ImGui::StyleColorsDark();
 			ImGuiStyle& style = ImGui::GetStyle();
-			style.WindowRounding = 8.f;
-			style.FrameRounding = 5.f;
+			style.WindowRounding = 6.f;
+			style.FrameRounding = 4.f;
+			style.GrabRounding = 3.f;
 			style.WindowBorderSize = 1.f;
-			style.Colors[ImGuiCol_WindowBg] = ImVec4(0.05f, 0.06f, 0.09f, 0.88f);
-			style.Colors[ImGuiCol_Border] = ImVec4(ACCENT_R, ACCENT_G, ACCENT_B, 0.65f);
-			style.Colors[ImGuiCol_FrameBg] = ImVec4(0.08f, 0.09f, 0.12f, 0.95f);
+			style.FrameBorderSize = 0.f;
+			style.WindowPadding = ImVec2(12.f, 10.f);
+			style.ItemSpacing = ImVec2(8.f, 6.f);
+			style.Colors[ImGuiCol_WindowBg] = ImVec4(0.04f, 0.06f, 0.09f, 1.f);
+			style.Colors[ImGuiCol_TitleBg] = ImVec4(0.03f, 0.05f, 0.08f, 1.f);
+			style.Colors[ImGuiCol_TitleBgActive] = ImVec4(0.02f, 0.12f, 0.24f, 1.f);
+			style.Colors[ImGuiCol_Border] = ImVec4(ACCENT_R, ACCENT_G, ACCENT_B, 0.40f);
+			style.Colors[ImGuiCol_FrameBg] = ImVec4(0.07f, 0.10f, 0.15f, 0.95f);
+			style.Colors[ImGuiCol_FrameBgHovered] = ImVec4(0.09f, 0.14f, 0.22f, 1.f);
+			style.Colors[ImGuiCol_FrameBgActive] = ImVec4(0.08f, 0.18f, 0.32f, 1.f);
 			style.Colors[ImGuiCol_SliderGrab] = ImVec4(ACCENT_R, ACCENT_G, ACCENT_B, 1.f);
+			style.Colors[ImGuiCol_SliderGrabActive] = ImVec4(0.29f, 0.64f, 1.f, 1.f);
 			style.Colors[ImGuiCol_CheckMark] = ImVec4(ACCENT_R, ACCENT_G, ACCENT_B, 1.f);
-			style.Colors[ImGuiCol_Header] = ImVec4(0.08f, 0.20f, 0.36f, 0.95f);
+			style.Colors[ImGuiCol_Header] = ImVec4(0.05f, 0.18f, 0.34f, 0.95f);
+			style.Colors[ImGuiCol_HeaderHovered] = ImVec4(0.06f, 0.22f, 0.42f, 1.f);
+			style.Colors[ImGuiCol_Button] = ImVec4(0.06f, 0.16f, 0.30f, 1.f);
+			style.Colors[ImGuiCol_ButtonHovered] = ImVec4(0.08f, 0.24f, 0.46f, 1.f);
+			style.Colors[ImGuiCol_Text] = ImVec4(0.96f, 0.97f, 0.98f, 1.f);
+			style.Colors[ImGuiCol_TextDisabled] = ImVec4(0.45f, 0.52f, 0.60f, 1.f);
 
 			if (!ImGui_ImplWin32_Init(hwnd))
 				return "ImGui Win32 init failed.";
@@ -1760,32 +1780,33 @@ namespace
 	}
 
 	// deg_cw: clockwise degrees from screen-up (same convention as web/CSS rotate).
+	void draw_web_view_cone(ImDrawList* dl, float px, float py, float deg_cw, float dot_r, ImU32 col)
+	{
+		const float rad = deg_cw * k_pi / 180.f;
+		const float len = dot_r * 5.2f;
+		const float half = 0.38f;
+		const ImVec2 tip(px, py);
+		const ImVec2 left(px + std::sin(rad - half) * len, py - std::cos(rad - half) * len);
+		const ImVec2 right(px + std::sin(rad + half) * len, py - std::cos(rad + half) * len);
+		dl->AddTriangleFilled(tip, left, right, scale_alpha(col, 0.22f));
+		const float mid_len = len * 0.55f;
+		const ImVec2 mid_l(px + std::sin(rad - half * 0.65f) * mid_len, py - std::cos(rad - half * 0.65f) * mid_len);
+		const ImVec2 mid_r(px + std::sin(rad + half * 0.65f) * mid_len, py - std::cos(rad + half * 0.65f) * mid_len);
+		dl->AddTriangleFilled(tip, mid_l, mid_r, scale_alpha(col, 0.38f));
+	}
+
 	void draw_cs2_direction_wedge(ImDrawList* dl, float px, float py, float deg_cw, float dot_r, ImU32 col)
 	{
 		const float rad = deg_cw * k_pi / 180.f;
-		const float tri_h = dot_r * 0.5f;
-		const ImVec2 tip(px + std::sin(rad) * (dot_r + tri_h * 0.9f),
-			py - std::cos(rad) * (dot_r + tri_h * 0.9f));
-		const ImVec2 left(px + std::sin(rad - 0.58f) * dot_r * 0.58f,
-			py - std::cos(rad - 0.58f) * dot_r * 0.58f);
-		const ImVec2 right(px + std::sin(rad + 0.58f) * dot_r * 0.58f,
-			py - std::cos(rad + 0.58f) * dot_r * 0.58f);
+		const float tri_h = dot_r * 0.48f;
+		const float reach = dot_r * 1.38f;
+		const ImVec2 tip(px + std::sin(rad) * (dot_r + tri_h),
+			py - std::cos(rad) * (dot_r + tri_h));
+		const ImVec2 left(px + std::sin(rad - 0.42f) * reach,
+			py - std::cos(rad - 0.42f) * reach);
+		const ImVec2 right(px + std::sin(rad + 0.42f) * reach,
+			py - std::cos(rad + 0.42f) * reach);
 		dl->AddTriangleFilled(tip, left, right, col);
-	}
-
-	void draw_cs2_view_arrow(ImDrawList* dl, float px, float py, float deg_cw, float dot_r, ImU32 col)
-	{
-		const float rad = deg_cw * k_pi / 180.f;
-		const float arrow_len = dot_r * 1.8f;
-		const float half_w = 0.42f;
-		const float base_r = dot_r * 0.9f;
-		const ImVec2 tip(px + std::sin(rad) * (dot_r + arrow_len),
-			py - std::cos(rad) * (dot_r + arrow_len));
-		const ImVec2 left(px + std::sin(rad - half_w) * base_r,
-			py - std::cos(rad - half_w) * base_r);
-		const ImVec2 right(px + std::sin(rad + half_w) * base_r,
-			py - std::cos(rad + half_w) * base_r);
-		dl->AddTriangleFilled(tip, left, right, scale_alpha(col, 0.55f));
 	}
 
 	void draw_player_c4_badge(ImDrawList* dl, float px, float py, float dot_r)
@@ -1805,21 +1826,66 @@ namespace
 			ImVec2(bx - icon_w * 0.5f, by - icon_h * 0.5f), icon_h, IM_COL32(255, 255, 255, 255));
 	}
 
-	void draw_cs2_player_dot(ImDrawList* dl, float px, float py, float dot_r, ImU32 border_col,
-		ImU32 fill_col, bool is_local, bool dead, float eye_deg_cw, bool has_bomb)
+	void draw_web_player_dot(ImDrawList* dl, float px, float py, float dot_r, const nlohmann::json& player,
+		int local_team, float eye_deg_cw)
 	{
-		const float border_w = std::max(1.2f, dot_r * 0.16f);
-		dl->AddCircleFilled(ImVec2(px, py), dot_r, fill_col, 24);
-		dl->AddCircle(ImVec2(px, py), dot_r, border_col, 24, border_w);
+		const bool dead = player.value("m_is_dead", false);
+		const bool is_local = player.value("m_is_local", false);
+		const bool has_bomb = !dead && player.value("m_has_bomb", false);
+		const int hp = player.value("m_health", 0);
+		const ImU32 team_col = player_dot_border_color(player, local_team, dead);
+		const ImU32 tint = dead ? IM_COL32(140, 140, 140, 200) : IM_COL32(255, 255, 255, 255);
+		const ImVec2 mn(px - dot_r, py - dot_r);
+		const ImVec2 mx(px + dot_r, py + dot_r);
 
+		if (!dead && g_show_view_cones)
+			draw_web_view_cone(dl, px, py, eye_deg_cw, dot_r, team_col);
+
+		if (!dead)
+			dl->AddCircleFilled(ImVec2(px, py), dot_r * 2.15f, scale_alpha(team_col, 0.16f), 24);
+
+		dl->AddCircleFilled(ImVec2(px, py), dot_r, IM_COL32(10, 14, 26, dead ? 90 : 235), 24);
+
+		const std::string avatar_url = player.value("m_avatar_url", "");
+		const std::string model = player.value("m_model_name", "");
+		if (ID3D11ShaderResourceView* av = get_avatar_srv(avatar_url))
+		{
+			dl->AddImageRounded(reinterpret_cast<ImTextureID>(av), mn, mx,
+				ImVec2(0, 0), ImVec2(1, 1), tint, dot_r);
+		}
+		else if (ui_icon_t* character = get_character_icon(model))
+		{
+			dl->AddImageRounded(reinterpret_cast<ImTextureID>(character->srv), mn, mx,
+				ImVec2(0.15f, 0.02f), ImVec2(0.85f, 0.72f), tint, dot_r);
+		}
+
+		if (dead)
+			dl->AddCircleFilled(ImVec2(px, py), dot_r, IM_COL32(0, 0, 0, 110), 24);
+
+		const float border_w = std::max(1.2f, dot_r * 0.16f);
+		dl->AddCircle(ImVec2(px, py), dot_r, team_col, 24, border_w);
 		if (is_local && !dead)
 			dl->AddCircle(ImVec2(px, py), dot_r + 1.6f, IM_COL32(255, 255, 255, 230), 24, 1.4f);
 
 		if (!dead)
-			draw_cs2_direction_wedge(dl, px, py, eye_deg_cw, dot_r, border_col);
+			draw_cs2_direction_wedge(dl, px, py, eye_deg_cw, dot_r, team_col);
 
-		if (has_bomb && !dead)
+		if (has_bomb)
 			draw_player_c4_badge(dl, px, py, dot_r);
+
+		if (!dead && hp < 100)
+		{
+			const float bar_w = dot_r * 2.6f;
+			const float bar_h = 2.f;
+			const ImVec2 bar_min(px - bar_w * 0.5f, py + dot_r + 3.f);
+			const ImVec2 bar_max(bar_min.x + bar_w, bar_min.y + bar_h);
+			dl->AddRectFilled(bar_min, bar_max, IM_COL32(0, 0, 0, 180), 1.f);
+			const ImU32 hp_col = hp > 50 ? IM_COL32(34, 197, 94, 255)
+				: (hp > 25 ? IM_COL32(234, 179, 8, 255) : IM_COL32(239, 68, 68, 255));
+			dl->AddRectFilled(bar_min,
+				ImVec2(bar_min.x + bar_w * std::clamp(hp / 100.f, 0.f, 1.f), bar_max.y),
+				hp_col, 1.f);
+		}
 	}
 
 	void draw_cs2_smoke_cloud(ImDrawList* dl, float px, float py, float diam)
@@ -2063,6 +2129,12 @@ namespace
 		}
 	}
 
+	void draw_edit_frame(ImDrawList* dl, const ImVec2& mn, const ImVec2& mx)
+	{
+		dl->AddRect(ImVec2(mn.x - 2.f, mn.y - 2.f), ImVec2(mx.x + 2.f, mx.y + 2.f),
+			IM_COL32(0, 132, 255, 255), 8.f, 0, 2.f);
+	}
+
 	void draw_radar_window(const nlohmann::json& data, int local_team)
 	{
 		const float radius = g_radar_size * 0.5f;
@@ -2237,18 +2309,19 @@ namespace
 							continue;
 					}
 
-					const float dot_base = std::max(4.5f, units * 0.013f);
-					const float dot_r = is_local ? dot_base * 1.05f : (dead ? dot_base * 0.7f : dot_base);
-					const ImU32 border_col = player_dot_border_color(p, local_team, dead);
-					const ImU32 fill_col = player_dot_fill_color(is_local, dead);
-					const bool has_bomb = !dead && p.value("m_has_bomb", false);
+					const float dot_base = std::max(5.5f, units * 0.014f);
+					const float dot_r = is_local ? dot_base * 1.08f : (dead ? dot_base * 0.7f : dot_base);
 					const float eye = p.value("m_eye_angle", 0.f);
 					const float eye_cw = view_cone_cw(eye, is_local);
 
-					draw_cs2_player_dot(dl, px, py, dot_r, border_col, fill_col, is_local, dead, eye_cw, has_bomb);
+					const std::string avatar_url = p.value("m_avatar_url", "");
+					if (!avatar_url.empty())
+						queue_avatar_load(avatar_url);
+					const std::string model = p.value("m_model_name", "");
+					if (!model.empty())
+						load_character_icon(model, 64);
 
-					if (g_show_view_cones && !dead)
-						draw_cs2_view_arrow(dl, px, py, eye_cw, dot_r, border_col);
+					draw_web_player_dot(dl, px, py, dot_r, p, local_team, eye_cw);
 				}
 			}
 
@@ -2263,7 +2336,8 @@ namespace
 				else
 					snprintf(hint, sizeof(hint), "FULL MAP  opacity %.0f%%", g_map_opacity * 100.f);
 				dl->AddText(ImVec2(win_pos.x + 8.f, win_pos.y + win_sz.y - 18.f),
-					IM_COL32(220, 190, 80, 180), hint);
+					COL_HINT, hint);
+				draw_edit_frame(dl, win_pos, ImVec2(win_pos.x + win_sz.x, win_pos.y + win_sz.y));
 			}
 		}
 		ImGui::End();
@@ -2300,12 +2374,11 @@ namespace
 		if (enemies.empty())
 			return;
 
-		constexpr float row_h = 44.f;
-		constexpr float row_gap = 4.f;
-		constexpr float header_h = 22.f;
-		constexpr float pad = 0.f;
-		const float panel_w = std::max(340.f, g_list_w);
-		const float list_h = header_h + 4.f + enemies.size() * row_h + (enemies.size() > 1 ? (enemies.size() - 1) * row_gap : 0.f) + 4.f;
+		constexpr float row_h = 40.f;
+		constexpr float row_gap = 3.f;
+		constexpr float header_h = 16.f;
+		const float panel_w = std::max(260.f, g_list_w);
+		const float list_h = header_h + 2.f + enemies.size() * row_h + (enemies.size() > 1 ? (enemies.size() - 1) * row_gap : 0.f) + 2.f;
 		const float list_top = enemy_list_top();
 
 		ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoScrollbar |
@@ -2339,10 +2412,12 @@ namespace
 				set_hit_rect(g_list_hit, win_pos, ImVec2(win_pos.x + win_sz.x, win_pos.y + win_sz.y));
 				g_list_x = win_pos.x;
 				g_list_y = win_pos.y;
-				g_list_w = std::max(340.f, win_sz.x);
+				g_list_w = std::max(260.f, win_sz.x);
 			}
 
 			ImDrawList* dl = ImGui::GetWindowDrawList();
+			if (g_settings_open)
+				draw_edit_frame(dl, win_pos, ImVec2(win_pos.x + win_sz.x, win_pos.y + win_sz.y));
 
 			load_ui_icon("health", 24);
 			load_ui_icon("kevlar", 24);
@@ -2355,10 +2430,10 @@ namespace
 			load_ui_icon("molotov", 16);
 			load_ui_icon("decoy", 16);
 
-			dl->AddText(ImVec2(win_pos.x, win_pos.y + 2.f),
-				IM_COL32(220, 190, 80, 220), "ENEMIES");
+			dl->AddText(ImVec2(win_pos.x + 2.f, win_pos.y),
+				IM_COL32(0, 132, 255, 180), "ENEMIES");
 
-			float row_y = win_pos.y + header_h + 4.f;
+			float row_y = win_pos.y + header_h + 2.f;
 			for (size_t i = 0; i < enemies.size(); ++i)
 			{
 				const auto& enemy = enemies[i];
@@ -2401,9 +2476,9 @@ namespace
 		ImGui::SetNextWindowPos(ImVec2(0.f, 0.f), ImGuiCond_Always);
 		ImGui::SetNextWindowSize(ImVec2(static_cast<float>(g_win_w), static_cast<float>(g_win_h)), ImGuiCond_Always);
 
-		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.f, 0.f));
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(14.f, 8.f));
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.f);
-		ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.02f, 0.03f, 0.06f, 0.58f));
+		ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.f, 0.f, 0.f, 0.f));
 
 		const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
 			ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoCollapse |
@@ -2411,15 +2486,19 @@ namespace
 
 		if (ImGui::Begin("##settings_scrim", nullptr, flags))
 		{
+			ImDrawList* dl = ImGui::GetWindowDrawList();
 			const ImVec2 win_pos = ImGui::GetWindowPos();
-			const ImVec2 win_sz = ImGui::GetWindowSize();
-			ImGui::GetWindowDrawList()->AddRectFilled(
-				win_pos,
-				ImVec2(win_pos.x + win_sz.x, win_pos.y + win_sz.y),
-				IM_COL32(4, 6, 12, 145));
+			const ImVec2 win_max(win_pos.x + static_cast<float>(g_win_w), win_pos.y + static_cast<float>(g_win_h));
+			// Alpha > 0 so DWM hit-tests the whole screen (CS2 cannot steal clicks).
+			dl->AddRectFilled(win_pos, win_max, IM_COL32(4, 8, 14, 28));
 
-			ImGui::SetCursorPos(ImVec2(16.f, 16.f));
-			ImGui::TextDisabled("EDIT MODE  |  DEL / F9 close  |  drag radar / enemies / settings");
+			dl->AddRectFilled(win_pos, ImVec2(win_max.x, win_pos.y + 36.f), IM_COL32(8, 14, 24, 230));
+			ImGui::SetCursorPos(ImVec2(14.f, 8.f));
+			ImGui::TextColored(ImVec4(ACCENT_R, ACCENT_G, ACCENT_B, 1.f), "EDIT MODE");
+			ImGui::SameLine();
+			ImGui::TextDisabled("  DEL / F9 close   drag panels to move");
+			ImGui::SameLine(ImGui::GetWindowWidth() - 90.f);
+			ImGui::TextColored(ImVec4(ACCENT_R, ACCENT_G, ACCENT_B, 1.f), "AimSync");
 		}
 		ImGui::End();
 
@@ -2443,37 +2522,41 @@ namespace
 		if (!settings_layout_init)
 		{
 			ImGui::SetNextWindowPos(ImVec2(settings_x, settings_y), ImGuiCond_Always);
-			ImGui::SetNextWindowSize(ImVec2(236.f, 320.f), ImGuiCond_Always);
+			ImGui::SetNextWindowSize(ImVec2(248.f, 360.f), ImGuiCond_Always);
 			settings_layout_init = true;
 		}
 
 		const ImGuiWindowFlags flags = ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings;
 
-		if (ImGui::Begin("Overlay Settings", nullptr, flags))
+		if (ImGui::Begin("AimSync Overlay", nullptr, flags))
 		{
 			const ImVec2 win_pos = ImGui::GetWindowPos();
 			const ImVec2 win_sz = ImGui::GetWindowSize();
 			set_hit_rect(g_settings_hit, win_pos, ImVec2(win_pos.x + win_sz.x, win_pos.y + win_sz.y));
 
-			ImGui::TextDisabled("DEL or F9 to close");
+			ImGui::TextColored(ImVec4(ACCENT_R, ACCENT_G, ACCENT_B, 1.f), "WebRadar");
+			ImGui::SameLine();
+			ImGui::TextDisabled("in-game");
 			ImGui::Separator();
 
 			ImGui::SliderFloat("Map opacity", &g_map_opacity, 0.15f, 1.f, "%.0f%%");
 			if (!g_radar_full_map)
 				ImGui::SliderFloat("Radar zoom", &g_zoom, 1.f, 8.f, "%.1fx");
 
+			ImGui::Spacing();
 			ImGui::Checkbox("Enemy list", &g_show_enemy_list);
+			if (g_show_enemy_list)
+				ImGui::Checkbox("Enemy money", &g_show_enemy_money);
 			ImGui::Checkbox("Full map box", &g_radar_full_map);
-			ImGui::Checkbox("Rotate map (cl_radar_rotate 1)", &g_radar_rotate);
+			ImGui::Checkbox("Rotate map", &g_radar_rotate);
 			ImGui::Checkbox("View arrows", &g_show_view_cones);
 			ImGui::Checkbox("Grenades", &g_show_grenades);
 			ImGui::Checkbox("Bomb marker", &g_show_bomb_marker);
 
 			ImGui::Separator();
-			ImGui::TextDisabled("ON  = cl_radar_rotate 1 (default, polar)");
-			ImGui::TextDisabled("OFF = cl_radar_rotate 0 (north-up/web)");
-			ImGui::TextDisabled("Drag radar / enemy list with mouse");
-			ImGui::TextDisabled("M toggles full-map mode");
+			ImGui::TextDisabled("Hotkeys");
+			ImGui::BulletText("DEL / F9 — edit mode");
+			ImGui::TextDisabled("Drag radar / enemy list while editing");
 		}
 		ImGui::End();
 	}
@@ -2577,7 +2660,7 @@ namespace
 			const float factor[4] = { 0.f, 0.f, 0.f, 0.f };
 			g_ctx->OMSetBlendState(g_bs_default, factor, 0xffffffff);
 		}
-		g_swap->Present(g_settings_open ? 0 : 1, 0);
+		g_swap->Present(0, 0);
 	}
 
 	void sync_cs2_window(HWND cs2, bool active)
@@ -2624,14 +2707,18 @@ namespace
 		g_win_x = tl.x;
 		g_win_y = tl.y;
 
-		UINT flags = SWP_NOACTIVATE | SWP_SHOWWINDOW;
-		if (!moved)
-			flags |= SWP_NOMOVE;
-		if (!resized)
-			flags |= SWP_NOSIZE;
-
 		const bool was_shown = g_overlay_shown;
-		SetWindowPos(g_hwnd, HWND_TOPMOST, tl.x, tl.y, w, h, flags);
+		if (moved || resized || !was_shown)
+		{
+			UINT flags = SWP_NOACTIVATE;
+			if (!was_shown)
+				flags |= SWP_SHOWWINDOW;
+			if (!moved)
+				flags |= SWP_NOMOVE;
+			if (!resized)
+				flags |= SWP_NOSIZE;
+			SetWindowPos(g_hwnd, HWND_TOPMOST, tl.x, tl.y, w, h, flags);
+		}
 		g_overlay_shown = true;
 
 		if (!g_settings_open && !was_shown)
@@ -2640,6 +2727,12 @@ namespace
 
 	LRESULT CALLBACK wnd_proc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 	{
+		if (msg == WM_ERASEBKGND)
+			return 1;
+
+		if (msg == WM_MOUSEACTIVATE)
+			return g_settings_open ? MA_ACTIVATE : MA_NOACTIVATE;
+
 		if (msg == WM_NCHITTEST)
 		{
 			if (!g_settings_open)
@@ -2676,7 +2769,8 @@ namespace
 		wc.style = CS_CLASSDC;
 		wc.lpfnWndProc = wnd_proc;
 		wc.hInstance = GetModuleHandleW(nullptr);
-		wc.hCursor = nullptr;
+		wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
+		wc.hbrBackground = static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH));
 		wc.lpszClassName = cls;
 		RegisterClassExW(&wc);
 
@@ -2747,14 +2841,26 @@ namespace
 			const bool active = g_visible && (g_settings_open ? cs2_ready : should_draw_overlay(game));
 			sync_cs2_window(game, active);
 
+			if (g_settings_open && active)
+			{
+				ClipCursor(nullptr);
+				if (GetForegroundWindow() == game)
+					steal_overlay_focus();
+			}
+
 			if (active)
 			{
-				nlohmann::json data = nlohmann::json::object();
+				std::shared_ptr<const nlohmann::json> data;
 				{
 					std::lock_guard lock(g_data_mtx);
-					data = g_frame_data;
+					data = g_frame_ptr;
 				}
-				render_frame(data);
+				static const nlohmann::json empty = nlohmann::json::object();
+				const auto frame_start = std::chrono::steady_clock::now();
+				render_frame(data ? *data : empty);
+				const auto elapsed = std::chrono::steady_clock::now() - frame_start;
+				if (elapsed < std::chrono::milliseconds(8))
+					std::this_thread::sleep_for(std::chrono::milliseconds(8) - elapsed);
 			}
 			else
 			{
@@ -2817,7 +2923,7 @@ bool overlay_imgui::start(std::string& error_out)
 
 	{
 		std::lock_guard lock(g_data_mtx);
-		g_frame_data = nlohmann::json::object();
+		g_frame_ptr = std::make_shared<nlohmann::json>(nlohmann::json::object());
 	}
 
 	if (g_msg_thread.joinable())
@@ -2868,8 +2974,9 @@ void overlay_imgui::render(const nlohmann::json& data)
 	if (!g_running.load())
 		return;
 
+	auto next = std::make_shared<nlohmann::json>(data);
 	std::lock_guard lock(g_data_mtx);
-	g_frame_data = data;
+	g_frame_ptr = std::move(next);
 }
 
 void overlay_imgui::shutdown()

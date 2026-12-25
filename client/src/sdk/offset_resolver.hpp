@@ -1,26 +1,24 @@
 #pragma once
-
 #include <algorithm>
-
+#include <optional>
 #include "dump_offsets.hpp"
 #include "dump_interfaces.hpp"
 
 namespace offset_resolver
 {
-	inline c_schema_system* resolve_schema_system()
+	inline uintptr_t resolve_schema_system()
 	{
 		const auto pattern = m_memory->find_pattern(SCHEMASYSTEM_DLL, GET_SCHEMA_SYSTEM);
 		if (pattern.has_value())
-			return pattern->rip().as<c_schema_system*>();
+			return pattern->rip().as<uintptr_t>();
 
 		const auto [schema_base, schema_size] = m_memory->get_module_info(SCHEMASYSTEM_DLL);
 		if (!schema_base.has_value() || !schema_size.has_value())
-			return nullptr;
+			return 0;
 
-		// Slot address is used as the schema "this" pointer (not dereferenced).
-		return reinterpret_cast<c_schema_system*>(
-			*schema_base + cs2_dumper::interfaces::schemasystem_dll::SchemaSystem_001);
+		return *schema_base + cs2_dumper::interfaces::schemasystem_dll::SchemaSystem_001;
 	}
+
 	inline std::optional<uintptr_t> client_base()
 	{
 		const auto [base, size] = m_memory->get_module_info(CLIENT_DLL);
@@ -30,12 +28,12 @@ namespace offset_resolver
 		return base;
 	}
 
-	template<typename T>
+	template<typename T = uintptr_t>
 	T read_client_ptr(const std::ptrdiff_t offset)
 	{
 		const auto base = client_base();
 		if (!base.has_value())
-			return nullptr;
+			return static_cast<T>(0);
 
 		return m_memory->read_t<T>(*base + offset);
 	}
@@ -46,25 +44,24 @@ namespace offset_resolver
 		return address >= 0x7FF000000000ULL || address < 0x10000;
 	}
 
-	inline bool is_plausible_global_vars(c_global_vars* candidate)
+	inline bool is_plausible_global_vars(uintptr_t address)
 	{
-		if (!candidate)
+		if (!address)
 			return false;
 
-		const auto base = reinterpret_cast<uintptr_t>(candidate);
-		if (base < 0x10000)
+		if (address < 0x10000)
 			return false;
 
-		// Reject heap pointers (e.g. 0x54C...) mistaken for CGlobalVars during map loads.
-		if (base < 0x7FF000000000ULL)
+		// Reject heap pointers mistaken for CGlobalVars during map loads.
+		if (address < 0x7FF000000000ULL)
 			return false;
 
 		return true;
 	}
 
-	inline c_global_vars* resolve_global_vars()
+	inline uintptr_t resolve_global_vars()
 	{
-		const auto from_offset = read_client_ptr<c_global_vars*>(
+		const auto from_offset = read_client_ptr<uintptr_t>(
 			cs2_dumper::offsets::client_dll::dwGlobalVars);
 		if (is_plausible_global_vars(from_offset))
 			return from_offset;
@@ -72,14 +69,13 @@ namespace offset_resolver
 		const auto pattern = m_memory->find_pattern(CLIENT_DLL, GET_GLOBAL_VARS);
 		if (pattern.has_value())
 		{
-			const auto from_pattern = m_memory->read_t<c_global_vars*>(
+			const auto from_pattern = m_memory->read_t<uintptr_t>(
 				pattern->rip().as<uintptr_t>());
 			if (is_plausible_global_vars(from_pattern))
 				return from_pattern;
 		}
 
-		// During map loads the struct can briefly look invalid; keep last good pointer.
-		return from_offset ? from_offset : nullptr;
+		return from_offset ? from_offset : 0;
 	}
 
 	inline int32_t highest_entity_index()

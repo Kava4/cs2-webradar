@@ -30,6 +30,7 @@
     <ClInclude Include="src\utils\map_utils.hpp" />
     <ClInclude Include="src\utils\appdata.hpp" />
     <ClInclude Include="src\utils\memory.hpp" />
+    <ClInclude Include="src\utils\session_cache.hpp" />
     <ClInclude Include="usermode.hpp" />
     <ClInclude Include="src\pch.hpp" />
     <ClInclude Include="Embed.hpp" />
@@ -67,6 +68,7 @@
     <ClCompile Include="src\utils\config.cpp" />
     <ClCompile Include="src\utils\appdata.cpp" />
     <ClCompile Include="src\utils\memory.cpp" />
+    <ClCompile Include="src\utils\session_cache.cpp" />
     <ClCompile Include="src\utils\utils.cpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
@@ -100,7 +102,7 @@
     <IntDir>$(SolutionDir)\$(Configuration)\intermediates\</IntDir>
     <IncludePath>$(IncludePath)</IncludePath>
     <LibraryPath>$(LibraryPath)</LibraryPath>
-    <TargetName>aimsync_webradar</TargetName>
+    <TargetName>AimSync_WebRadarCS2</TargetName>
     <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>
   <PropertyGroup Label="Vcpkg">
@@ -130,7 +132,7 @@
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.hpp</PrecompiledHeaderFile>
       <EnableEnhancedInstructionSet>NotSet</EnableEnhancedInstructionSet>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)\src\;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)\src\;$(ProjectDir)vcpkg_installed\x64-windows-static\x64-windows-static\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <WholeProgramOptimization>false</WholeProgramOptimization>
       <BuildStlModules>false</BuildStlModules>
     </ClCompile>
@@ -139,10 +141,10 @@
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalDependencies>crypt32.lib;bcrypt.lib;wldap32.lib;normaliz.lib;secur32.lib;iphlpapi.lib;shell32.lib;ws2_32.lib;winhttp.lib;dwmapi.lib;gdiplus.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies>libcurl.lib;ixwebsocket.lib;imgui.lib;zlib.lib;mbedtls.lib;mbedx509.lib;mbedcrypto.lib;p256m.lib;everest.lib;crypt32.lib;bcrypt.lib;wldap32.lib;normaliz.lib;secur32.lib;iphlpapi.lib;shell32.lib;ws2_32.lib;winhttp.lib;dwmapi.lib;gdiplus.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <LinkTimeCodeGeneration>Default</LinkTimeCodeGeneration>
       <UACExecutionLevel>AsInvoker</UACExecutionLevel>
-      <AdditionalLibraryDirectories>%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(ProjectDir)vcpkg_installed\x64-windows-static\x64-windows-static\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
     </Link>
   </ItemDefinitionGroup>
   <Target Name="CopyMapData" AfterTargets="Build">

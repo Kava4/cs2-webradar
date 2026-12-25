@@ -35,7 +35,7 @@ namespace
 	constexpr UINT WM_OVERLAY_FAIL = WM_APP + 7;
 
 	constexpr int CLIENT_W = 420;
-	constexpr int CLIENT_H = 448;
+	constexpr int CLIENT_H = 450;
 
 	constexpr int IDC_STATUS    = 100;
 	constexpr int IDC_SUBTITLE  = 101;
@@ -414,7 +414,7 @@ namespace
 		}
 		if (g_btn_overlay)
 		{
-			const wchar_t* label = g_overlay_running ? L"Stop overlay (WIP)" : L"In-game overlay (WIP)";
+			const wchar_t* label = g_overlay_running ? L"Stop overlay" : L"In-game overlay";
 			SetWindowTextW(g_btn_overlay, label);
 			EnableWindow(g_btn_overlay, g_radar_started && !g_overlay_pending);
 		}
@@ -602,11 +602,11 @@ namespace
 		ShowWindow(g_shareinfo, SW_HIDE);
 
 		g_btn_start = CreateWindowExW(0, L"BUTTON", L"Start radar", btn_style,
-			pad, 258, btn_w, 40, hwnd, (HMENU)BTN_START, g_instance, nullptr);
+			pad, 250, btn_w, 40, hwnd, (HMENU)BTN_START, g_instance, nullptr);
 		g_btn_share = CreateWindowExW(0, L"BUTTON", L"Share with friends", btn_style,
-			pad, 310, btn_w, 36, hwnd, (HMENU)BTN_SHARE, g_instance, nullptr);
-		g_btn_overlay = CreateWindowExW(0, L"BUTTON", L"In-game overlay (WIP)", btn_style,
-			pad, 356, btn_w, 36, hwnd, (HMENU)BTN_OVERLAY, g_instance, nullptr);
+			pad, 300, btn_w, 36, hwnd, (HMENU)BTN_SHARE, g_instance, nullptr);
+		g_btn_overlay = CreateWindowExW(0, L"BUTTON", L"In-game overlay", btn_style,
+			pad, 346, btn_w, 36, hwnd, (HMENU)BTN_OVERLAY, g_instance, nullptr);
 
 		EnableWindow(g_btn_start, FALSE);
 		EnableWindow(g_btn_share, FALSE);
@@ -677,7 +677,7 @@ namespace
 
 		g_start_pending = true;
 		refresh_buttons();
-		set_status(L"Starting radar - waiting for CS2...");
+		set_status(L"Starting radar...");
 
 		std::thread([]()
 			{
@@ -743,7 +743,7 @@ namespace
 
 		case WM_INIT_READY:
 			g_init_ready = true;
-			set_status(L"Ready - launch CS2, then press Start radar");
+			set_status(L"Ready — launch CS2, then press Start radar", true);
 			refresh_buttons();
 			return 0;
 
@@ -764,7 +764,7 @@ namespace
 		case WM_OVERLAY_OK:
 			g_overlay_pending = false;
 			g_overlay_running = true;
-			set_status(L"Overlay: F8 hide | DEL settings + drag | F9 settings", true);
+			set_status(L"Overlay on — DEL / F9 edit mode", true);
 			refresh_buttons();
 			return 0;
 
@@ -912,7 +912,7 @@ int launcher_gui::run(HINSTANCE instance, start_radar_fn_t start_radar, stop_rad
 	g_hwnd = CreateWindowExW(
 		0,
 		cls,
-		L"AimSync WebRadar",
+		L"AimSync WebRadar CS2",
 		WS_OVERLAPPEDWINDOW & ~WS_MAXIMIZEBOX & ~WS_THICKFRAME,
 		x, y, win_w, win_h,
 		nullptr, nullptr, instance, nullptr);

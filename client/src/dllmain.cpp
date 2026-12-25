@@ -6,6 +6,8 @@
 #include "tray.hpp"
 #include "utils/appdata.hpp"
 
+#include <chrono>
+
 static HANDLE g_mutex = nullptr;
 static std::atomic<bool> g_running{ false };
 
@@ -123,15 +125,23 @@ static bool start_radar(HINSTANCE instance, std::string& error_out)
 
 	g_running = true;
 	g_radar.thread = std::thread([&]() {
+		auto last_ws = std::chrono::steady_clock::now();
 		while (g_running.load())
 		{
 			try
 			{
 				sdk::update();
 				f::run();
-				if (overlay::is_running())
+				const bool overlay_on = overlay::is_running();
+				if (overlay_on)
 					overlay::render(f::m_data);
-				web_socket.send(f::m_data.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
+
+				const auto now = std::chrono::steady_clock::now();
+				if (now - last_ws >= std::chrono::milliseconds(50))
+				{
+					web_socket.send(f::m_data.dump(-1, ' ', false, nlohmann::json::error_handler_t::replace));
+					last_ws = now;
+				}
 			}
 			catch (const std::exception& e)
 			{
@@ -142,7 +152,9 @@ static bool start_radar(HINSTANCE instance, std::string& error_out)
 				LOG_ERROR("radar loop unknown exception");
 			}
 
-			std::this_thread::sleep_for(std::chrono::milliseconds(100));
+			std::this_thread::sleep_for(overlay::is_running()
+				? std::chrono::milliseconds(16)
+				: std::chrono::milliseconds(50));
 		}
 		web_socket.stop();
 		});
@@ -160,7 +172,9 @@ static int run(HINSTANCE instance)
 		return 1;
 	}
 
+	file_log::init();
 	LOG_INFO("AimSync WebRadar starting...");
+	LOG_INFO("log file: %s", file_log::path().string().c_str());
 
 	appdata::ensure();
 	appdata::sync_maps();

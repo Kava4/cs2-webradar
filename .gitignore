@@ -3,6 +3,12 @@
 Thumbs.db
 Desktop.ini
 
+# Driver tooling lives in Desktop/DriverForge (see DRIVERFORGE.md)
+PoC.py
+PoC
+*.sys
+*_ioctls.txt
+
 # ── Editors / IDE ───────────────────────────────────────────────────────────
 .vs/
 .idea/
@@ -69,6 +75,5 @@ pnpm-debug.log*
 # ── Python ──────────────────────────────────────────────────────────────────
 __pycache__/
 *.pyc
-
 # ── User config (runtime, never commit) ─────────────────────────────────────
 config.json

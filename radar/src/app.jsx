@@ -333,54 +333,24 @@ const App = () => {
 
   return (
     <div
-      className="fixed inset-0 flex flex-col overflow-hidden"
-      style={{ background: "var(--bg-base)" }}
+      className="app-shell fixed inset-0 flex flex-col overflow-hidden"
+      style={{ background: "transparent" }}
     >
       {/* ── Top bar ──────────────────────────────────────────────────────────── */}
       {!radarFullscreen && (
-      <div style={{
-        display: "grid",
-        gridTemplateColumns: "auto 1fr auto",
-        alignItems: "center",
-        gap: 12,
-        padding: "8px 16px",
-        borderBottom: "1px solid var(--bg-border-dim)",
-        background: "var(--bg-panel)",
-        flexShrink: 0,
-        zIndex: 100,
-        minHeight: 52,
-      }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+      <header className="topbar" style={{ position: "relative" }}>
+        <div className="brand-lockup">
           <img
             src={BRAND_ICON}
             alt=""
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 8,
-              display: "block",
-              flexShrink: 0,
-            }}
+            className="brand-mark"
           />
-          <div style={{ lineHeight: 1.1, minWidth: 0 }}>
-            <div style={{
-              fontSize: 15,
-              fontWeight: 800,
-              letterSpacing: "0.03em",
-              whiteSpace: "nowrap",
-            }}>
-              <span style={{ color: "var(--text-primary)" }}>Aim</span>
-              <span style={{ color: "#0084ff" }}>Sync</span>
+          <div style={{ minWidth: 0 }}>
+            <div className="brand-wordmark">
+              <span className="aim">Aim</span>
+              <span className="sync">Sync</span>
             </div>
-            <div style={{
-              fontSize: 9,
-              fontWeight: 700,
-              letterSpacing: "0.22em",
-              color: "var(--text-muted)",
-              marginTop: 2,
-            }}>
-              WEBRADAR
-            </div>
+            <div className="brand-sub">WebRadar</div>
           </div>
         </div>
 
@@ -390,25 +360,16 @@ const App = () => {
           )}
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 8, justifySelf: "end" }}>
+        <div className="topbar-actions">
         <SupportButton />
 
         <ShareRadarButton publicIP={publicIP} />
 
         {playerArray.length > 0 && mapData && (
           <button
+            className="toolbar-btn"
             onClick={toggleRadarFullscreen}
-            style={{
-              display: "flex", alignItems: "center", gap: 6,
-              padding: "6px 12px", borderRadius: 6,
-              background: "transparent",
-              border: "1px solid var(--bg-border-dim)",
-              color: "var(--text-secondary)",
-              fontSize: 12, fontWeight: 700, cursor: "pointer",
-              fontFamily: "inherit", letterSpacing: "0.04em", transition: "all 0.15s",
-            }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = "var(--bg-border)"; e.currentTarget.style.color = "var(--text-primary)"; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = "var(--bg-border-dim)"; e.currentTarget.style.color = "var(--text-secondary)"; }}
+            type="button"
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
@@ -419,18 +380,9 @@ const App = () => {
 
         {IS_LOCAL_SESSION && (
           <button
+            className="toolbar-btn danger"
             onClick={shutdownApp}
-            style={{
-              display: "flex", alignItems: "center", gap: 6,
-              padding: "6px 12px", borderRadius: 6,
-              background: "transparent",
-              border: "1px solid rgba(239,68,68,0.35)",
-              color: "#f87171",
-              fontSize: 12, fontWeight: 700, cursor: "pointer",
-              fontFamily: "inherit", letterSpacing: "0.04em", transition: "all 0.15s",
-            }}
-            onMouseEnter={e => { e.currentTarget.style.borderColor = "rgba(239,68,68,0.6)"; e.currentTarget.style.background = "rgba(239,68,68,0.08)"; }}
-            onMouseLeave={e => { e.currentTarget.style.borderColor = "rgba(239,68,68,0.35)"; e.currentTarget.style.background = "transparent"; }}
+            type="button"
           >
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M18 6L6 18M6 6l12 12" />
@@ -442,7 +394,7 @@ const App = () => {
         {/* Settings / Latency */}
         <Latency value={averageLatency} settings={settings} setSettings={setSettings} />
         </div>
-      </div>
+      </header>
       )}
 
       {/* ── Main content ─────────────────────────────────────────────────────── */}
@@ -473,14 +425,13 @@ const App = () => {
                   ].map(({ key, label, color, border, bg }) => (
                     <button
                       key={key}
+                      type="button"
+                      className="team-tab"
                       onClick={() => setShowTeamList(key)}
                       style={{
-                        flex: 1, padding: "7px 6px", borderRadius: 6,
                         border: `1px solid ${showTeamList === key ? border : "var(--bg-border-dim)"}`,
                         background: showTeamList === key ? bg : "transparent",
                         color: showTeamList === key ? color : "var(--text-secondary)",
-                        fontSize: 11, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
-                        transition: "all 0.12s",
                       }}
                     >{label}</button>
                   ))}
@@ -536,13 +487,18 @@ const App = () => {
           </>
         ) : (
           /* ── Waiting screen ──────────────────────────────────────────────── */
-          <div className="flex flex-col items-center justify-center h-full gap-4" style={{ minHeight: "60vh" }}>
-            <div className="radar_message" style={{
-              color: "var(--text-secondary)", fontSize: 14, textAlign: "center",
-              maxWidth: 400, lineHeight: 1.6,
-            }}>
+          <div className="waiting-screen">
+            <div className="waiting-orb" aria-hidden>
+              <img src={BRAND_ICON} alt="" width={34} height={34} style={{ borderRadius: 8 }} />
+            </div>
+            <div className="waiting-brand">
+              <span className="aim">Aim</span>
+              <span className="sync">Sync</span>
+            </div>
+            <div className="waiting-hint">WebRadar</div>
+            <div className="waiting-copy radar_message">
               {mapData === undefined
-                ? "Waiting for game data… (join a match in CS2)"
+                ? "Waiting for game data… join a match in CS2."
                 : playerArray.length === 0
                 ? `Map loaded (${mapData?.name ?? "unknown"}) — waiting for players…`
                 : "Connecting to WebSocket…"}

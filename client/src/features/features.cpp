@@ -70,14 +70,33 @@ void f::run()
 
 static c_global_vars* refresh_global_vars()
 {
-	return offset_resolver::resolve_global_vars();
+	return reinterpret_cast<c_global_vars*>(offset_resolver::resolve_global_vars());
 }
 
 static bool is_player_controller(c_base_entity* entity)
 {
 	const auto class_name = entity->get_schema_class_name();
 	if (!class_name.empty())
-		return fnv1a::hash(class_name) == fnv1a::hash("CCSPlayerController");
+	{
+		const auto h = fnv1a::hash(class_name);
+		if (h == fnv1a::hash("CCSPlayerController") || h == fnv1a::hash("C_CSPlayerController"))
+			return true;
+	}
+
+	const auto identity = entity->m_pEntity();
+	if (identity)
+	{
+		const auto name_ptr = m_memory->read_t<uintptr_t>(
+			reinterpret_cast<uintptr_t>(identity) + SCHEMA_GET_OFFSET("CEntityIdentity->m_designerName"));
+		if (name_ptr)
+		{
+			auto d = m_memory->read_t<std::string>(name_ptr);
+			for (auto& c : d)
+				c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+			if (d.find("playercontroller") != std::string::npos || d == "cs_player_controller")
+				return true;
+		}
+	}
 
 	const auto controller = reinterpret_cast<c_cs_player_controller*>(entity);
 	if (!controller->m_hPawn().is_valid())
@@ -133,17 +152,23 @@ void f::get_player_info()
 	m_data["m_players"] = nlohmann::json::array();
 
 	const auto highest_idx = offset_resolver::highest_entity_index();
+	int found_entities = 0;
+	int found_controllers = 0;
+
 	for (int32_t idx = 0; idx < highest_idx; idx++)
 	{
 		const auto entity = i::m_game_entity_system->get(idx);
 		if (!entity)
 			continue;
 
+		++found_entities;
+
 		const auto class_name = entity->get_schema_class_name();
 		const auto hashed_class_name = class_name.empty() ? 0u : fnv1a::hash(class_name);
 
 		if (is_player_controller(entity))
 		{
+			++found_controllers;
 			const auto player = reinterpret_cast<c_cs_player_controller*>(entity);
 
 			const auto player_pawn = player->get_player_pawn();
@@ -168,6 +193,17 @@ void f::get_player_info()
 		{
 			f::bomb::get_planted_bomb(reinterpret_cast<c_planted_c4*>(entity));
 		}
+	}
+
+	static auto s_last_diag = std::chrono::steady_clock::time_point{};
+	const auto now = std::chrono::steady_clock::now();
+	if (now - s_last_diag > std::chrono::seconds(3))
+	{
+		s_last_diag = now;
+		LOG_INFO("players diag: highest=%d entities=%d controllers=%d players=%zu local=%p",
+			highest_idx, found_entities, found_controllers,
+			m_data["m_players"].size(),
+			sdk::m_local_controller);
 	}
 }
 

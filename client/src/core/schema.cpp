@@ -69,7 +69,7 @@ bool schema::setup()
 			if (!schema_field)
 				continue;
 
-			auto buff = format("{}->{}", class_binding->m_binary_name(), schema_field->m_name());
+			auto buff = class_binding->m_binary_name() + "->" + schema_field->m_name();
 			m_schema_data.emplace_back(fnv1a::hash(buff), schema_field->m_single_inheritance_offset());
 
 			schema_field = reinterpret_cast<c_schema_class_field_data*>(

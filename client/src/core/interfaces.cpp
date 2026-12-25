@@ -4,24 +4,26 @@ bool i::setup()
 {
 	const auto client_base = offset_resolver::client_base();
 	if (!client_base.has_value())
-		return false;
-
-	m_schema_system = offset_resolver::resolve_schema_system();
-
-	m_global_vars = offset_resolver::resolve_global_vars();
-
-	m_game_entity_system = offset_resolver::read_client_ptr<c_game_entity_system*>(
-		cs2_dumper::offsets::client_dll::dwGameEntitySystem);
-
-	if (!m_game_entity_system)
 	{
-		const auto entity_list_pattern = m_memory->find_pattern(CLIENT_DLL, GET_ENTITY_LIST);
-		if (entity_list_pattern.has_value())
-		{
-			m_game_entity_system = m_memory->read_t<c_game_entity_system*>(
-				entity_list_pattern->rip().as<c_game_entity_system*>());
-		}
+		LOG_ERROR("i::setup failed: client.dll base not resolved");
+		return false;
 	}
 
-	return m_schema_system && m_global_vars && m_game_entity_system;
+	LOG_INFO("client.dll base=0x%llX", static_cast<unsigned long long>(*client_base));
+
+	m_schema_system = reinterpret_cast<c_schema_system*>(offset_resolver::resolve_schema_system());
+	m_global_vars = reinterpret_cast<c_global_vars*>(offset_resolver::resolve_global_vars());
+	m_game_entity_system = reinterpret_cast<c_game_entity_system*>(offset_resolver::read_client_ptr<uintptr_t>(
+		cs2_dumper::offsets::client_dll::dwGameEntitySystem));
+
+	LOG_INFO("interfaces: schema=%p global_vars=%p entity_system=%p",
+		m_schema_system, m_global_vars, m_game_entity_system);
+
+	if (!m_schema_system || !m_global_vars || !m_game_entity_system)
+	{
+		LOG_ERROR("i::setup failed: one or more interface pointers are null (read path / offsets)");
+		return false;
+	}
+
+	return true;
 }

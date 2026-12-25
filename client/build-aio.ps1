@@ -34,4 +34,4 @@ Copy-Item $server (Join-Path $client "aimsync_webradar_server.exe") -Force
 Write-Host "==> Server exe copied to client/" -ForegroundColor Green
 
 Write-Host "==> Open client\cs2_webradar.sln in Visual Studio and Build (release|x64)" -ForegroundColor Cyan
-Write-Host "    Output: client\Release\aimsync_webradar.exe (+ client\Release\data\)" -ForegroundColor Cyan
+Write-Host "    Output: client\Release\AimSync_WebRadarCS2.exe (+ client\Release\data\)" -ForegroundColor Cyan

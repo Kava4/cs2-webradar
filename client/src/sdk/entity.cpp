@@ -2,20 +2,25 @@
 
 const c_base_handle c_entity_instance::get_ref_e_handle()
 {
-	const auto entity = m_pEntity();
+	const uintptr_t entity = reinterpret_cast<uintptr_t>(m_pEntity());
 	if (!entity)
 		return c_base_handle();
 
-	return c_base_handle(entity->get_entry_idx(), entity->get_serial_number() - (entity->m_flags() & 1));
+	const auto entry_idx = m_memory->read_t<int32_t>(entity + 0x10);
+	const auto serial_num = m_memory->read_t<int32_t>(entity + 0x14);
+	const auto flags = m_memory->read_t<int32_t>(entity + 0x20);
+
+	return c_base_handle(entry_idx, serial_num - (flags & 1));
 }
 
 const std::string c_entity_instance::get_schema_class_name()
 {
-	const auto entity = m_pEntity();
-	if (!entity)
+	const uintptr_t identity = reinterpret_cast<uintptr_t>(m_pEntity());
+	if (!identity)
 		return {};
 
-	const auto class_info = entity->m_pClassInfo();
+	// CEntityIdentity: m_pClassInfo @ 0x08 (NOT 0x10 — that is m_Idx).
+	const auto class_info = m_memory->read_t<uintptr_t>(identity + 0x08);
 	if (!class_info)
 		return {};
 
@@ -23,28 +28,35 @@ const std::string c_entity_instance::get_schema_class_name()
 	if (!unk1)
 		return {};
 
-	const auto unk2 = m_memory->read_t<uintptr_t>(unk1 + 0x08);
-	if (!unk2)
+	const auto name_ptr = m_memory->read_t<uintptr_t>(unk1 + 0x08);
+	if (!name_ptr)
 		return {};
 
-	auto name = m_memory->read_t<std::string>(unk2);
-	if (name.empty())
-		return {};
-
+	std::string name = m_memory->read_t<std::string>(name_ptr);
 	return name;
 }
 
 const std::string c_cs_player_pawn::get_model_name()
 {
-	const auto model_name = m_memory->read_t<uintptr_t>(m_pGameSceneNode() + SCHEMA_GET_OFFSET("CSkeletonInstance->m_modelState") + SCHEMA_GET_OFFSET("CModelState->m_ModelName"));
-	if (!model_name)
+	uintptr_t scene_node = reinterpret_cast<uintptr_t>(m_pGameSceneNode());
+	if (!scene_node)
 		return {};
 
-	const auto model_path = m_memory->read_t<std::string>(model_name);
+	uintptr_t model_state = scene_node + 0x160;
+	const auto model_name_ptr = m_memory->read_t<uintptr_t>(model_state + 0x8);
+	if (!model_name_ptr)
+		return {};
+
+	std::string model_path = m_memory->read_t<std::string>(model_name_ptr);
 	if (model_path.empty())
 		return {};
 
-	return model_path.substr(model_path.rfind("/") + 1, model_path.rfind(".") - model_path.rfind("/") - 1);
+	size_t last_slash = model_path.rfind("/");
+	size_t last_dot = model_path.rfind(".");
+	if (last_slash == std::string::npos || last_dot == std::string::npos)
+		return model_path;
+
+	return model_path.substr(last_slash + 1, last_dot - last_slash - 1);
 }
 
 c_cs_player_controller* c_cs_player_controller::get_local_player_controller()
@@ -56,7 +68,7 @@ c_cs_player_controller* c_cs_player_controller::get_local_player_controller()
 	{
 		const auto pattern = m_memory->find_pattern(CLIENT_DLL, GET_LOCAL_PLAYER_CONTROLLER);
 		if (pattern.has_value())
-			controller = m_memory->read_t<c_cs_player_controller*>(pattern->rip().as<void*>());
+			controller = m_memory->read_t<c_cs_player_controller*>(pattern->rip().as<uintptr_t>());
 	}
 
 	return controller;
@@ -64,42 +76,52 @@ c_cs_player_controller* c_cs_player_controller::get_local_player_controller()
 
 c_cs_player_pawn* c_cs_player_controller::get_player_pawn()
 {
-	const auto& handle = m_hPawn();
+	c_base_handle handle = m_hPawn();
+	if (!handle.is_valid())
+		return nullptr;
+
 	return i::m_game_entity_system->get<c_cs_player_pawn*>(handle);
 }
 
 const e_colors c_cs_player_controller::get_color()
 {
-	const auto color = m_iCompTeammateColor();
-	if (color == static_cast<e_colors>(-1))
+	int32_t color = static_cast<int32_t>(m_iCompTeammateColor());
+	if (color == -1)
 		return e_colors::white;
 
-	return color;
+	return static_cast<e_colors>(color);
 }
 
 const f_vector& c_cs_player_controller::get_vec_origin()
 {
-	const auto pawn = get_player_pawn();
+	static f_vector s_zero{};
+	auto pawn = get_player_pawn();
 	if (!pawn)
-		return {};
+		return s_zero;
 
 	return pawn->get_scene_origin();
 }
 
 const f_vector& c_base_entity::get_scene_origin()
 {
-	const auto game_scene_node = m_pGameSceneNode();
+	static f_vector s_origin{};
+	auto* game_scene_node = m_pGameSceneNode();
 	if (!game_scene_node)
-		return {};
+	{
+		s_origin = f_vector{};
+		return s_origin;
+	}
 
-	return game_scene_node->m_vecAbsOrigin();
+	// Schema: CGameSceneNode->m_vecAbsOrigin (0xC8) — do not hardcode 0xD0.
+	s_origin = game_scene_node->m_vecAbsOrigin();
+	return s_origin;
 }
 
 c_base_player_weapon* c_base_player_weapon::get(const int32_t idx)
 {
-	const auto handle = m_memory->read_t<int32_t>(this + idx * 0x4);
-	if (handle == -1)
+	c_base_handle handle = m_memory->read_t<c_base_handle>(reinterpret_cast<uintptr_t>(this) + idx * sizeof(c_base_handle));
+	if (!handle.is_valid())
 		return nullptr;
 
-	return i::m_game_entity_system->get<c_base_player_weapon*>(handle & ENT_ENTRY_MASK);
+	return i::m_game_entity_system->get<c_base_player_weapon*>(handle);
 }

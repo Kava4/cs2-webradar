@@ -1,6 +1,6 @@
 // AimSync WebRadar
 // entity.hpp - game entity classes and schemas
-// Offsets verified against client_dll.hpp dump 2026-07-09 (build 14168)
+// Offsets verified against client_dll.hpp dump 2026-08-13 (build 14175)
 
 #pragma once
 
