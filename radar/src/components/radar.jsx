@@ -191,7 +191,7 @@ const Radar = ({
       ref={containerRef}
       id="radar"
       className={`flex flex-col overflow-hidden ${
-        isFullscreen ? "w-screen h-screen bg-[#07141e]" : "w-full h-full rounded-xl"
+        isFullscreen ? "w-screen h-screen bg-[#0b0b0b]" : "w-full h-full rounded-xl"
       }`}
       style={{ minHeight: "300px" }}
     >

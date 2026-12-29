@@ -1,213 +1,209 @@
 // Generated using https://github.com/a2x/cs2-dumper
-// 2026-08-13 10:16:20.233550200 UTC
+// 2026-12-29 17:56:45.728988200 UTC
 
 namespace CS2Dumper.Interfaces {
     // Module: animationsystem.dll
     public static class AnimationsystemDll {
-        public const nint AnimationSystemUtils_001 = 0x837F10;
-        public const nint AnimationSystem_001 = 0x82FE30;
+        public const nint AnimationSystemUtils_001 = 0x83F6D8;
+        public const nint AnimationSystem_001 = 0x8375F8;
     }
     // Module: client.dll
     public static class ClientDll {
-        public const nint ClientBugBugServic001_Client = 0x2098810;
-        public const nint ClientToolsInfo_001 = 0x20987E0;
-        public const nint EmptyWorldService001_Client = 0x20744E0;
-        public const nint GameClientExports001 = 0x2095480;
-        public const nint LegacyGameUI001 = 0x20A8D60;
-        public const nint Source2Client002 = 0x23A38D0;
-        public const nint Source2ClientConfig001 = 0x2310C40;
-        public const nint Source2ClientPrediction001 = 0x23A9020;
-        public const nint Source2ClientUI001 = 0x20A7280;
+        public const nint ClientBugBugServic001_Client = 0x222E190;
+        public const nint ClientToolsInfo_001 = 0x222E160;
+        public const nint EmptyWorldService001_Client = 0x2211EA0;
+        public const nint GameClientExports001 = 0x222AE08;
+        public const nint LegacyGameUI001 = 0x223C1A0;
+        public const nint Source2Client002 = 0x2558600;
+        public const nint Source2ClientConfig001 = 0x24B5080;
+        public const nint Source2ClientPrediction001 = 0x255E9C0;
+        public const nint Source2ClientUI001 = 0x22392A0;
     }
     // Module: engine2.dll
     public static class Engine2Dll {
-        public const nint BenchmarkService001 = 0x615320;
-        public const nint BugBugService001 = 0x615420;
-        public const nint BugService001 = 0x8CDCB0;
-        public const nint ClientServerEngineLoopService_001 = 0x90F3B0;
-        public const nint ClientServerSharedHandleSystem001 = 0x90E980;
-        public const nint EngineGameUI001 = 0x612C70;
-        public const nint EngineServiceMgr001 = 0x90EC90;
-        public const nint GameEventSystemClientV001 = 0x90EF70;
-        public const nint GameEventSystemServerV001 = 0x90F0A0;
-        public const nint GameResourceServiceClientV001 = 0x615460;
-        public const nint GameResourceServiceServerV001 = 0x6154C0;
-        public const nint GameUIService_001 = 0x8CE100;
-        public const nint HostStateMgr001 = 0x615CA0;
-        public const nint INETSUPPORT_001 = 0x60E960;
-        public const nint InputService_001 = 0x8CE3F0;
-        public const nint KeyValueCache001 = 0x615D50;
-        public const nint MapListService_001 = 0x90D260;
-        public const nint NetworkClientService_001 = 0x90D3F0;
-        public const nint NetworkP2PService_001 = 0x90D730;
-        public const nint NetworkServerService_001 = 0x90D8E0;
-        public const nint NetworkService_001 = 0x615630;
-        public const nint RenderService_001 = 0x90DB50;
-        public const nint ScreenshotService001 = 0x90DE10;
-        public const nint SimpleEngineLoopService_001 = 0x615DB0;
-        public const nint SoundService_001 = 0x615670;
-        public const nint Source2EngineToClient001 = 0x6125A0;
-        public const nint Source2EngineToClientStringTable001 = 0x612600;
-        public const nint Source2EngineToServer001 = 0x612678;
-        public const nint Source2EngineToServerStringTable001 = 0x6126A0;
-        public const nint SplitScreenService_001 = 0x615950;
-        public const nint StatsService_001 = 0x90E1D0;
-        public const nint ToolService_001 = 0x615B10;
-        public const nint VENGINE_GAMEUIFUNCS_VERSION005 = 0x612D00;
-        public const nint VProfService_001 = 0x615B50;
+        public const nint BenchmarkService001 = 0x6B89D0;
+        public const nint BugBugService001 = 0x6B8AD0;
+        public const nint BugService001 = 0x9703A0;
+        public const nint ClientServerEngineLoopService_001 = 0x9B1DC0;
+        public const nint ClientServerSharedHandleSystem001 = 0x9B13B0;
+        public const nint EngineGameUI001 = 0x6B6430;
+        public const nint EngineServiceMgr001 = 0x9B1660;
+        public const nint GameEventSystemClientV001 = 0x9B1950;
+        public const nint GameEventSystemServerV001 = 0x9B1A80;
+        public const nint GameResourceServiceClientV001 = 0x6B8B10;
+        public const nint GameResourceServiceServerV001 = 0x6B8B70;
+        public const nint GameUIService_001 = 0x9707F0;
+        public const nint HostStateMgr001 = 0x6B8FB0;
+        public const nint INETSUPPORT_001 = 0x6B1980;
+        public const nint InputService_001 = 0x970AD0;
+        public const nint KeyValueCache001 = 0x6B9060;
+        public const nint MapListService_001 = 0x9AF940;
+        public const nint NetworkClientService_001 = 0x9AFAD0;
+        public const nint NetworkP2PService_001 = 0x9AFE10;
+        public const nint NetworkServerService_001 = 0x9AFFC0;
+        public const nint NetworkService_001 = 0x6B8CE0;
+        public const nint RenderService_001 = 0x9B0230;
+        public const nint ScreenshotService001 = 0x9B0500;
+        public const nint SimpleEngineLoopService_001 = 0x6B90C0;
+        public const nint SoundService_001 = 0x9B06B0;
+        public const nint Source2EngineToClient001 = 0x6B5D40;
+        public const nint Source2EngineToClientStringTable001 = 0x6B5DA0;
+        public const nint Source2EngineToServer001 = 0x6B5E18;
+        public const nint Source2EngineToServerStringTable001 = 0x6B5E40;
+        public const nint SplitScreenService_001 = 0x6B8D20;
+        public const nint StatsService_001 = 0x9B0BF0;
+        public const nint ToolService_001 = 0x6B8E20;
+        public const nint VENGINE_GAMEUIFUNCS_VERSION005 = 0x6B64C0;
+        public const nint VProfService_001 = 0x6B8E60;
     }
     // Module: filesystem_stdio.dll
     public static class FilesystemStdioDll {
-        public const nint VAsyncFileSystem2_001 = 0x213600;
-        public const nint VFileSystem017 = 0x2133C0;
+        public const nint VAsyncFileSystem2_001 = 0x214610;
+        public const nint VFileSystem017 = 0x2143D0;
     }
     // Module: host.dll
     public static class HostDll {
-        public const nint DebugDrawQueueManager001 = 0x13E0A0;
-        public const nint GameModelInfo001 = 0x13E0E0;
-        public const nint GameSystem2HostHook = 0x13E120;
-        public const nint HostUtils001 = 0x14DB50;
-        public const nint PredictionDiffManager001 = 0x13E230;
-        public const nint SaveRestoreDataVersion001 = 0x13E360;
-        public const nint SinglePlayerSharedMemory001 = 0x13E390;
-        public const nint Source2Host001 = 0x13E400;
+        public const nint DebugDrawQueueManager001 = 0x13FF70;
+        public const nint GameModelInfo001 = 0x13FFB0;
+        public const nint GameSystem2HostHook = 0x13FFF0;
+        public const nint HostUtils001 = 0x14F900;
+        public const nint PredictionDiffManager001 = 0x140100;
+        public const nint SaveRestoreDataVersion001 = 0x140230;
+        public const nint SinglePlayerSharedMemory001 = 0x140260;
+        public const nint Source2Host001 = 0x1402D0;
     }
     // Module: imemanager.dll
     public static class ImemanagerDll {
-        public const nint IMEManager001 = 0x36AA0;
+        public const nint IMEManager001 = 0x37AA0;
     }
     // Module: inputsystem.dll
     public static class InputsystemDll {
-        public const nint InputStackSystemVersion001 = 0x43E90;
-        public const nint InputSystemVersion001 = 0x45BA0;
+        public const nint InputStackSystemVersion001 = 0x44E90;
+        public const nint InputSystemVersion001 = 0x46BC0;
     }
     // Module: localize.dll
     public static class LocalizeDll {
-        public const nint Localize_001 = 0x58100;
+        public const nint Localize_001 = 0x59120;
     }
     // Module: matchmaking.dll
     public static class MatchmakingDll {
-        public const nint GameTypes001 = 0x1ADF80;
-        public const nint MATCHFRAMEWORK_001 = 0x1B6020;
+        public const nint GameTypes001 = 0x1AEFC0;
+        public const nint MATCHFRAMEWORK_001 = 0x1B7080;
     }
     // Module: materialsystem2.dll
     public static class Materialsystem2Dll {
-        public const nint FontManager_001 = 0x15CBB0;
-        public const nint MaterialUtils_001 = 0x144F00;
-        public const nint PostProcessingSystem_001 = 0x144E30;
-        public const nint TextLayout_001 = 0x144E90;
-        public const nint VMaterialSystem2_001 = 0x15C800;
+        public const nint FontManager_001 = 0x183910;
+        public const nint MaterialUtils_001 = 0x16BD30;
+        public const nint PostProcessingSystem_001 = 0x16BC60;
+        public const nint TextLayout_001 = 0x16BCC0;
+        public const nint VMaterialSystem2_001 = 0x183560;
     }
     // Module: meshsystem.dll
     public static class MeshsystemDll {
-        public const nint MeshSystem001 = 0x16BDE0;
+        public const nint MeshSystem001 = 0x180AB0;
     }
     // Module: navsystem.dll
     public static class NavsystemDll {
-        public const nint NavSystem001 = 0x128C20;
+        public const nint NavSystem001 = 0x12C000;
     }
     // Module: networksystem.dll
     public static class NetworksystemDll {
-        public const nint FlattenedSerializersVersion001 = 0x26C810;
-        public const nint NetworkMessagesVersion001 = 0x294A30;
-        public const nint NetworkSystemVersion001 = 0x285F60;
-        public const nint SerializedEntitiesVersion001 = 0x286050;
+        public const nint FlattenedSerializersVersion001 = 0x272A30;
+        public const nint NetworkMessagesVersion001 = 0x29EE00;
+        public const nint NetworkSystemVersion001 = 0x28C450;
+        public const nint SerializedEntitiesVersion001 = 0x28C530;
     }
     // Module: panorama.dll
     public static class PanoramaDll {
-        public const nint PanoramaUIEngine001 = 0x50FD60;
+        public const nint PanoramaUIEngine001 = 0x5895F0;
     }
     // Module: panorama_text_pango.dll
     public static class PanoramaTextPangoDll {
-        public const nint PanoramaTextServices001 = 0x2B89D0;
+        public const nint PanoramaTextServices001 = 0x2BA9D0;
     }
     // Module: panoramauiclient.dll
     public static class PanoramauiclientDll {
-        public const nint PanoramaUIClient001 = 0x295210;
+        public const nint PanoramaUIClient001 = 0x26F710;
     }
     // Module: particles.dll
     public static class ParticlesDll {
-        public const nint ParticleSystemMgr003 = 0x5FEAC0;
+        public const nint ParticleSystemMgr003 = 0x65AEC0;
     }
     // Module: pulse_system.dll
     public static class PulseSystemDll {
-        public const nint IPulseSystem_001 = 0x219750;
+        public const nint IPulseSystem_001 = 0x238120;
     }
     // Module: rendersystemdx11.dll
     public static class Rendersystemdx11Dll {
-        public const nint RenderDeviceMgr001 = 0x42C550;
-        public const nint RenderUtils_001 = 0x42CE30;
-        public const nint VRenderDeviceMgrBackdoor001 = 0x42C5F0;
+        public const nint RenderDeviceMgr001 = 0x4342F0;
+        public const nint RenderUtils_001 = 0x434BD0;
+        public const nint VRenderDeviceMgrBackdoor001 = 0x434390;
     }
     // Module: resourcesystem.dll
     public static class ResourcesystemDll {
-        public const nint ResourceSystem013 = 0x81680;
+        public const nint ResourceSystem013 = 0x89240;
     }
     // Module: scenefilecache.dll
     public static class ScenefilecacheDll {
-        public const nint ResponseRulesCache001 = 0x113450;
-        public const nint SceneFileCache002 = 0x113578;
+        public const nint ResponseRulesCache001 = 0x11D350;
+        public const nint SceneFileCache002 = 0x11D478;
     }
     // Module: scenesystem.dll
     public static class ScenesystemDll {
-        public const nint RenderingPipelines_001 = 0x667F10;
-        public const nint SceneSystem_002 = 0x911530;
-        public const nint SceneUtils_001 = 0x668DD0;
+        public const nint RenderingPipelines_001 = 0x6759E0;
+        public const nint SceneSystem_002 = 0x91FAE0;
+        public const nint SceneUtils_001 = 0x676740;
     }
     // Module: schemasystem.dll
     public static class SchemasystemDll {
-        public const nint SchemaSystem_001 = 0x75730;
+        public const nint SchemaSystem_001 = 0x76710;
     }
     // Module: server.dll
     public static class ServerDll {
-        public const nint EmptyWorldService001_Server = 0x1C3DFB0;
-        public const nint EntitySubclassUtilsV001 = 0x1BEDB10;
-        public const nint NavGameTest001 = 0x1CB10E0;
-        public const nint ServerToolsInfo_001 = 0x1C779A8;
-        public const nint Source2GameClients001 = 0x1C76B90;
-        public const nint Source2GameDirector001 = 0x1DF8380;
-        public const nint Source2GameEntities001 = 0x1C77150;
-        public const nint Source2Server001 = 0x1C76FA0;
-        public const nint Source2ServerConfig001 = 0x1F61528;
-        public const nint customnavsystem001 = 0x1BD1F58;
+        public const nint EmptyWorldService001_Server = 0x1DFAEA0;
+        public const nint EntitySubclassUtilsV001 = 0x1DAAB50;
+        public const nint NavGameTest001 = 0x1E42898;
+        public const nint ServerToolsInfo_001 = 0x1E217B8;
+        public const nint Source2GameClients001 = 0x1E20CE0;
+        public const nint Source2GameDirector001 = 0x1F87A80;
+        public const nint Source2GameEntities001 = 0x1E20F60;
+        public const nint Source2Server001 = 0x1E20DA0;
+        public const nint Source2ServerConfig001 = 0x21033E8;
+        public const nint customnavsystem001 = 0x1D984A8;
     }
     // Module: soundsystem.dll
     public static class SoundsystemDll {
-        public const nint SoundBugBugService001_Client = 0x54BD80;
-        public const nint SoundOpSystem001 = 0x54BC60;
-        public const nint SoundOpSystemEdit001 = 0x54BB70;
-        public const nint SoundSystem001 = 0x54B5D0;
-        public const nint VMixEditTool001 = 0x594945F;
+        public const nint SoundBugBugService001_Client = 0x532C60;
+        public const nint SoundOpSystem001 = 0x532B40;
+        public const nint SoundOpSystemEdit001 = 0x532A50;
+        public const nint SoundSystem001 = 0x532440;
+        public const nint VMixEditTool001 = 0x5941BBF;
     }
     // Module: steamaudio.dll
     public static class SteamaudioDll {
-        public const nint SteamAudio001 = 0x260610;
+        public const nint SteamAudio001 = 0x35C1A0;
     }
     // Module: tier0.dll
     public static class Tier0Dll {
-        public const nint TestScriptMgr001 = 0x399800;
-        public const nint VEngineCvar007 = 0x3A44F0;
-        public const nint VProcessUtils002 = 0x3997A0;
-        public const nint VStringTokenSystem001 = 0x3CB1F0;
+        public const nint TestScriptMgr001 = 0x4B89A0;
+        public const nint VEngineCvar007 = 0x4C7270;
+        public const nint VProcessUtils002 = 0x4B8860;
+        public const nint VStringTokenSystem001 = 0x4EDF00;
     }
     // Module: v8system.dll
     public static class V8systemDll {
-        public const nint Source2V8System001 = 0x31770;
-    }
-    // Module: vconcomm.dll
-    public static class VconcommDll {
-        public const nint VConComm001 = 0x3B730;
+        public const nint Source2V8System001 = 0x34790;
     }
     // Module: vphysics2.dll
     public static class Vphysics2Dll {
-        public const nint VPhysics2_Interface_001 = 0x428E90;
+        public const nint VPhysics2_Interface_001 = 0x460E60;
     }
     // Module: vscript.dll
     public static class VscriptDll {
-        public const nint VScriptManager010 = 0x13D430;
+        public const nint VScriptManager010 = 0x13E430;
     }
     // Module: worldrenderer.dll
     public static class WorldrendererDll {
-        public const nint WorldRendererMgr001 = 0x231DA0;
+        public const nint WorldRendererMgr001 = 0x236D60;
     }
 }

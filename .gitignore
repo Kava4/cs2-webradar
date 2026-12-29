@@ -61,6 +61,14 @@ radar/ws/release/
 *.idb
 *.pch
 
+# ── Crash dumps / runtime state ───────────────────────────────────────────────
+*.mdmp
+*.dmp
+session_cache.json
+
+# ── Local tool clones ─────────────────────────────────────────────────────────
+cs2-dumper/
+
 # ── Logs / env ──────────────────────────────────────────────────────────────
 logs/
 .tmp_frames/

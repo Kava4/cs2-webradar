@@ -80,7 +80,7 @@ namespace tray
 		wc.lpszClassName = cls;
 		RegisterClassExW(&wc);
 
-		g_hwnd = CreateWindowExW(0, cls, L"AimSync WebRadar", 0,
+		g_hwnd = CreateWindowExW(0, cls, L"BadSync WebRadar", 0,
 			0, 0, 0, 0, HWND_MESSAGE, nullptr, instance, nullptr);
 		if (!g_hwnd)
 			return false;
@@ -103,7 +103,7 @@ namespace tray
 		nid.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
 		nid.uCallbackMessage = WM_TRAYICON;
 		nid.hIcon = g_icon;
-		wcscpy_s(nid.szTip, std::size(nid.szTip), L"AimSync WebRadar - right-click to exit");
+		wcscpy_s(nid.szTip, std::size(nid.szTip), L"BadSync WebRadar - right-click to exit");
 
 		g_added = Shell_NotifyIconW(NIM_ADD, &nid) != FALSE;
 		return g_added;

@@ -44,10 +44,10 @@ namespace
 	constexpr int BTN_SHARE     = 202;
 	constexpr int BTN_OVERLAY   = 203;
 
-	// AimSync brand blue
-	constexpr COLORREF ACCENT       = RGB(0, 132, 255);
-	constexpr COLORREF ACCENT_HOVER = RGB(40, 155, 255);
-	constexpr COLORREF ACCENT_PRESS = RGB(0, 108, 220);
+	// BadSync brand rose
+	constexpr COLORREF ACCENT       = RGB(225, 29, 72);
+	constexpr COLORREF ACCENT_HOVER = RGB(240, 55, 95);
+	constexpr COLORREF ACCENT_PRESS = RGB(200, 20, 60);
 	constexpr COLORREF SURFACE      = RGB(44, 44, 44);
 	constexpr COLORREF STROKE       = RGB(61, 61, 61);
 	constexpr COLORREF TEXT_PRIMARY = RGB(255, 255, 255);
@@ -701,7 +701,7 @@ namespace
 		if (g_radar_started)
 		{
 			const int answer = MessageBoxW(hwnd,
-				L"Stop AimSync WebRadar?",
+				L"Stop BadSync WebRadar?",
 				L"Exit",
 				MB_YESNO | MB_ICONQUESTION | MB_DEFBUTTON2);
 			if (answer != IDYES)
@@ -743,7 +743,7 @@ namespace
 
 		case WM_INIT_READY:
 			g_init_ready = true;
-			set_status(L"Ready — launch CS2, then press Start radar", true);
+			set_status(L"Ready - launch CS2, then press Start radar", true);
 			refresh_buttons();
 			return 0;
 
@@ -764,7 +764,7 @@ namespace
 		case WM_OVERLAY_OK:
 			g_overlay_pending = false;
 			g_overlay_running = true;
-			set_status(L"Overlay on — DEL / F9 edit mode", true);
+			set_status(L"Overlay on - DEL / F9 edit mode", true);
 			refresh_buttons();
 			return 0;
 
@@ -912,7 +912,7 @@ int launcher_gui::run(HINSTANCE instance, start_radar_fn_t start_radar, stop_rad
 	g_hwnd = CreateWindowExW(
 		0,
 		cls,
-		L"AimSync WebRadar CS2",
+		L"BadSync - CS2 WebRadar",
 		WS_OVERLAPPEDWINDOW & ~WS_MAXIMIZEBOX & ~WS_THICKFRAME,
 		x, y, win_w, win_h,
 		nullptr, nullptr, instance, nullptr);

@@ -261,7 +261,7 @@ const PlayerCard = ({ playerData, isOnRightSide, settings }) => {
   const isDead = playerData.m_is_dead;
   const isT    = playerData.m_team === 2;
   const hp     = playerData.m_health ?? 0;
-  const accentHex = isT ? "#f5a623" : "#4a9eff";
+  const accentHex = isT ? "#ff8a00" : "#55beff";
 
   const portrait = <Portrait avatarUrl={playerData.m_avatar_url || null} model={playerData.m_model_name || null} isDead={isDead} accentColor={accentHex} isRight={isOnRightSide} />;
   const info     = <InfoPanel playerData={playerData} isRight={isOnRightSide} settings={settings} />;

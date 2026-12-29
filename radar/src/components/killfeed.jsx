@@ -11,8 +11,8 @@ const WeaponIcon = ({ weapon, size = 12 }) =>
     }} />
   ) : null;
 
-const T_COLOR  = "#f5a623";
-const CT_COLOR = "#4a9eff";
+const T_COLOR  = "#ff8a00";
+const CT_COLOR = "#55beff";
 
 const FeedEntry = ({ entry }) => {
   const killerColor = entry.killerTeam === 2 ? T_COLOR : CT_COLOR;

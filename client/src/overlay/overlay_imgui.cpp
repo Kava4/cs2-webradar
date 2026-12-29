@@ -45,12 +45,13 @@ namespace
 {
 	constexpr float k_pi = 3.14159265358979323846f;
 
-	// AimSync brand blue (#0084ff) — matches launcher + web radar
-	constexpr float ACCENT_R = 0.f / 255.f;
-	constexpr float ACCENT_G = 132.f / 255.f;
-	constexpr float ACCENT_B = 255.f / 255.f;
+	// BadSync brand rose (#e11d48) — matches web radar
+	constexpr float ACCENT_R = 225.f / 255.f;
+	constexpr float ACCENT_G = 29.f / 255.f;
+	constexpr float ACCENT_B = 72.f / 255.f;
 
 	constexpr ImU32 COL_RADAR_BG = IM_COL32(8, 12, 18, 180);
+	constexpr ImU32 COL_ACCENT = IM_COL32(225, 29, 72, 255);
 	constexpr ImU32 COL_RADAR_BORDER = IM_COL32(0, 132, 255, 220);
 	constexpr ImU32 COL_RADAR_ARROW = IM_COL32(255, 255, 255, 240);
 	constexpr ImU32 COL_HINT = IM_COL32(74, 163, 255, 200);
@@ -64,6 +65,9 @@ namespace
 	float g_list_w = 280.f;
 	float g_list_y = -1.f; // < 0 = dock under radar
 	float g_map_opacity = 0.92f;
+	float g_panel_opacity = 1.f;
+	float g_window_opacity = 1.f;
+	bool g_true_transparency = true;
 	bool g_radar_full_map = true;
 	bool g_show_enemy_list = true;
 	bool g_show_view_cones = true;
@@ -96,6 +100,7 @@ namespace
 	bool g_del_prev = false;
 	bool g_overlay_shown = false;
 	bool g_dwm_alpha = true;
+	int g_applied_opacity_byte = -1;
 
 	HWND g_hwnd = nullptr;
 	HWND g_cs2_hwnd = nullptr;
@@ -221,14 +226,51 @@ namespace
 
 	void apply_passive_overlay_window(HWND hwnd)
 	{
-		const MARGINS margins{ 0, 0, 0, 0 };
-		DwmExtendFrameIntoClientArea(hwnd, &margins);
+		if (g_true_transparency)
+		{
+			// Per-pixel alpha: empty pixels are fully transparent and clicks
+			// pass through via WS_EX_TRANSPARENT. Semi-transparent UI actually
+			// blends with the game instead of being flattened onto black.
+			const MARGINS margins{ -1, -1, -1, -1 };
+			DwmExtendFrameIntoClientArea(hwnd, &margins);
 
-		LONG_PTR ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-		ex |= WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE;
-		SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex);
-		SetLayeredWindowAttributes(hwnd, RGB(0, 0, 0), 0, LWA_COLORKEY);
-		g_dwm_alpha = false;
+			LONG_PTR ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+			ex |= WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE;
+			SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex);
+			g_dwm_alpha = true;
+		}
+		else
+		{
+			// Legacy color-key mode: pure black pixels are punched out. Note
+			// that every drawn pixel is blended onto opaque black first, so
+			// transparency looks like solid dark panels — kept as fallback.
+			const MARGINS margins{ 0, 0, 0, 0 };
+			DwmExtendFrameIntoClientArea(hwnd, &margins);
+
+			LONG_PTR ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+			ex |= WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE;
+			SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex);
+			SetLayeredWindowAttributes(hwnd, RGB(0, 0, 0), 0, LWA_COLORKEY);
+			g_dwm_alpha = false;
+		}
+		g_applied_opacity_byte = -1;
+	}
+
+	void apply_window_opacity()
+	{
+		if (!g_hwnd)
+			return;
+
+		const int alpha = static_cast<int>(std::clamp(g_window_opacity, 0.05f, 1.f) * 255.f + 0.5f);
+		if (alpha == g_applied_opacity_byte)
+			return;
+
+		if (g_dwm_alpha)
+			SetLayeredWindowAttributes(g_hwnd, 0, static_cast<BYTE>(alpha), LWA_ALPHA);
+		else
+			SetLayeredWindowAttributes(g_hwnd, RGB(0, 0, 0), static_cast<BYTE>(alpha),
+				LWA_COLORKEY | LWA_ALPHA);
+		g_applied_opacity_byte = alpha;
 	}
 
 	void apply_colorkey_window(HWND hwnd)
@@ -282,6 +324,7 @@ namespace
 		SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex);
 		SetLayeredWindowAttributes(hwnd, 0, 255, LWA_ALPHA);
 		g_dwm_alpha = true;
+		g_applied_opacity_byte = -1;
 
 		while (ShowCursor(TRUE) < 0) {}
 		steal_overlay_focus();
@@ -467,6 +510,9 @@ namespace
 			if (g_list_w < 260.f)
 				g_list_w = 260.f;
 			g_map_opacity = j.value("map_opacity", g_map_opacity);
+			g_panel_opacity = j.value("panel_opacity", g_panel_opacity);
+			g_window_opacity = j.value("window_opacity", g_window_opacity);
+			g_true_transparency = j.value("true_transparency", g_true_transparency);
 			g_radar_full_map = j.value("radar_full_map", g_radar_full_map);
 			g_list_y = j.value("list_y", g_list_y);
 			g_show_enemy_list = j.value("show_enemy_list", g_show_enemy_list);
@@ -504,6 +550,9 @@ namespace
 			{ "list_x", g_list_x },
 			{ "list_w", g_list_w },
 			{ "map_opacity", g_map_opacity },
+			{ "panel_opacity", g_panel_opacity },
+			{ "window_opacity", g_window_opacity },
+			{ "true_transparency", g_true_transparency },
 			{ "radar_full_map", g_radar_full_map },
 			{ "list_y", g_list_y },
 			{ "show_enemy_list", g_show_enemy_list },
@@ -1524,7 +1573,7 @@ namespace
 		const ImVec2 ts = ImGui::CalcTextSize(letter);
 		dl->AddText(ImVec2(pos.x + (size - ts.x) * 0.5f, pos.y + (size - ts.y) * 0.5f),
 			IM_COL32(210, 220, 235, dead ? 80 : 170), letter);
-		dl->AddRect(pos, max, IM_COL32(0, 132, 255, dead ? 40 : 70), rounding, 0, 1.f);
+		dl->AddRect(pos, max, scale_alpha(COL_ACCENT, dead ? 0.16f : 0.28f), rounding, 0, 1.f);
 	}
 
 	void draw_enemy_row(ImDrawList* dl, const ImVec2& row_min, float row_w, const nlohmann::json& player)
@@ -1560,7 +1609,7 @@ namespace
 		const ImU32 dim_col = IM_COL32(180, 190, 205, static_cast<int>(140 * alpha));
 
 		// AimSync / CS2-style glass row (Lumin-inspired dark panel)
-		dl->AddRectFilled(main_min, main_max, IM_COL32(10, 14, 20, static_cast<int>(210 * alpha)), rounding);
+		dl->AddRectFilled(main_min, main_max, scale_alpha(IM_COL32(10, 14, 20, 210), g_panel_opacity * alpha), rounding);
 		dl->AddRect(main_min, main_max, IM_COL32(255, 255, 255, static_cast<int>(18 * alpha)), rounding, 0, 1.f);
 
 		const float content_h = row_h - bar_h - 3.f;
@@ -1643,7 +1692,7 @@ namespace
 			char money_txt[16]{};
 			snprintf(money_txt, sizeof(money_txt), "$%d", money);
 			const ImVec2 money_ts = ImGui::CalcTextSize(money_txt);
-			dl->AddRectFilled(money_min, money_max, IM_COL32(12, 16, 22, 210), rounding);
+			dl->AddRectFilled(money_min, money_max, scale_alpha(IM_COL32(12, 16, 22, 210), g_panel_opacity * alpha), rounding);
 			dl->AddText(
 				ImVec2(money_min.x + (money_w - money_ts.x) * 0.5f, money_min.y + (row_h - money_ts.y) * 0.5f),
 				IM_COL32(160, 175, 195, static_cast<int>(230 * alpha)), money_txt);
@@ -2132,7 +2181,7 @@ namespace
 	void draw_edit_frame(ImDrawList* dl, const ImVec2& mn, const ImVec2& mx)
 	{
 		dl->AddRect(ImVec2(mn.x - 2.f, mn.y - 2.f), ImVec2(mx.x + 2.f, mx.y + 2.f),
-			IM_COL32(0, 132, 255, 255), 8.f, 0, 2.f);
+			COL_ACCENT, 8.f, 0, 2.f);
 	}
 
 	void draw_radar_window(const nlohmann::json& data, int local_team)
@@ -2192,12 +2241,12 @@ namespace
 					const ImVec2 win_max(win_pos.x + win_sz.x, win_pos.y + win_sz.y);
 					dl->AddRectFilled(win_pos, win_max, colorkey);
 				}
-				dl->AddCircleFilled(center, radius, COL_RADAR_BG, 64);
+				dl->AddCircleFilled(center, radius, scale_alpha(COL_RADAR_BG, g_panel_opacity), 64);
 			}
 			else
 			{
 				dl->AddRectFilled(win_pos, ImVec2(win_pos.x + win_sz.x, win_pos.y + win_sz.y),
-					COL_RADAR_BG, 8.f);
+					scale_alpha(COL_RADAR_BG, g_panel_opacity), 8.f);
 				dl->AddRect(win_pos, ImVec2(win_pos.x + win_sz.x, win_pos.y + win_sz.y),
 					COL_RADAR_BORDER, 8.f, 0, 1.5f);
 			}
@@ -2431,7 +2480,7 @@ namespace
 			load_ui_icon("decoy", 16);
 
 			dl->AddText(ImVec2(win_pos.x + 2.f, win_pos.y),
-				IM_COL32(0, 132, 255, 180), "ENEMIES");
+				scale_alpha(COL_ACCENT, 0.7f), "ENEMIES");
 
 			float row_y = win_pos.y + header_h + 2.f;
 			for (size_t i = 0; i < enemies.size(); ++i)
@@ -2498,7 +2547,7 @@ namespace
 			ImGui::SameLine();
 			ImGui::TextDisabled("  DEL / F9 close   drag panels to move");
 			ImGui::SameLine(ImGui::GetWindowWidth() - 90.f);
-			ImGui::TextColored(ImVec4(ACCENT_R, ACCENT_G, ACCENT_B, 1.f), "AimSync");
+			ImGui::TextColored(ImVec4(ACCENT_R, ACCENT_G, ACCENT_B, 1.f), "BadSync");
 		}
 		ImGui::End();
 
@@ -2522,26 +2571,37 @@ namespace
 		if (!settings_layout_init)
 		{
 			ImGui::SetNextWindowPos(ImVec2(settings_x, settings_y), ImGuiCond_Always);
-			ImGui::SetNextWindowSize(ImVec2(248.f, 360.f), ImGuiCond_Always);
+			ImGui::SetNextWindowSize(ImVec2(248.f, 430.f), ImGuiCond_Always);
 			settings_layout_init = true;
 		}
 
 		const ImGuiWindowFlags flags = ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings;
 
-		if (ImGui::Begin("AimSync Overlay", nullptr, flags))
+		if (ImGui::Begin("BadSync Overlay", nullptr, flags))
 		{
 			const ImVec2 win_pos = ImGui::GetWindowPos();
 			const ImVec2 win_sz = ImGui::GetWindowSize();
 			set_hit_rect(g_settings_hit, win_pos, ImVec2(win_pos.x + win_sz.x, win_pos.y + win_sz.y));
 
-			ImGui::TextColored(ImVec4(ACCENT_R, ACCENT_G, ACCENT_B, 1.f), "WebRadar");
+			ImGui::TextColored(ImVec4(ACCENT_R, ACCENT_G, ACCENT_B, 1.f), "BadSync");
 			ImGui::SameLine();
-			ImGui::TextDisabled("in-game");
+			ImGui::TextDisabled("CS2 radar");
 			ImGui::Separator();
 
+			ImGui::SliderFloat("Window opacity", &g_window_opacity, 0.40f, 1.f, "%.0f%%");
+			ImGui::SliderFloat("Panel opacity", &g_panel_opacity, 0.30f, 1.f, "%.0f%%");
 			ImGui::SliderFloat("Map opacity", &g_map_opacity, 0.15f, 1.f, "%.0f%%");
 			if (!g_radar_full_map)
 				ImGui::SliderFloat("Radar zoom", &g_zoom, 1.f, 8.f, "%.1fx");
+
+			if (ImGui::Checkbox("True transparency", &g_true_transparency))
+			{
+				// Re-apply the current window mode so the change is immediate.
+				if (g_settings_open && g_hwnd)
+					apply_interactive_settings_window(g_hwnd);
+				else if (g_hwnd)
+					apply_passive_overlay_window(g_hwnd);
+			}
 
 			ImGui::Spacing();
 			ImGui::Checkbox("Enemy list", &g_show_enemy_list);
@@ -2555,7 +2615,7 @@ namespace
 
 			ImGui::Separator();
 			ImGui::TextDisabled("Hotkeys");
-			ImGui::BulletText("DEL / F9 — edit mode");
+			ImGui::BulletText("DEL / F9 - edit mode");
 			ImGui::TextDisabled("Drag radar / enemy list while editing");
 		}
 		ImGui::End();
@@ -2624,6 +2684,8 @@ namespace
 
 	void render_frame(const nlohmann::json& data)
 	{
+		apply_window_opacity();
+
 		g_radar_hit.valid = false;
 		g_list_hit.valid = false;
 		g_settings_hit.valid = false;

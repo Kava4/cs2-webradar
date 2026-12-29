@@ -1,26 +1,26 @@
 // Generated using https://github.com/a2x/cs2-dumper
-// 2026-08-13 10:16:20.233550200 UTC
+// 2026-12-29 17:56:45.728988200 UTC
 
 #![allow(non_upper_case_globals, unused)]
 
 pub mod cs2_dumper {
     // Module: client.dll
     pub mod buttons {
-        pub const attack: usize = 0x2099000;
-        pub const attack2: usize = 0x2099090;
-        pub const back: usize = 0x20992D0;
-        pub const duck: usize = 0x20995A0;
-        pub const forward: usize = 0x2099240;
-        pub const jump: usize = 0x2099510;
-        pub const left: usize = 0x2099360;
-        pub const lookatweapon: usize = 0x23BEA40;
-        pub const reload: usize = 0x2098F70;
-        pub const right: usize = 0x20993F0;
-        pub const showscores: usize = 0x23BE920;
-        pub const sprint: usize = 0x2098EE0;
-        pub const turnleft: usize = 0x2099120;
-        pub const turnright: usize = 0x20991B0;
-        pub const r#use: usize = 0x2099480;
-        pub const zoom: usize = 0x23BE9B0;
+        pub const attack: usize = 0x222E980;
+        pub const attack2: usize = 0x222EA10;
+        pub const back: usize = 0x222EC50;
+        pub const duck: usize = 0x222EF20;
+        pub const forward: usize = 0x222EBC0;
+        pub const jump: usize = 0x222EE90;
+        pub const left: usize = 0x222ECE0;
+        pub const lookatweapon: usize = 0x2574480;
+        pub const reload: usize = 0x222E8F0;
+        pub const right: usize = 0x222ED70;
+        pub const showscores: usize = 0x2574360;
+        pub const sprint: usize = 0x222E860;
+        pub const turnleft: usize = 0x222EAA0;
+        pub const turnright: usize = 0x222EB30;
+        pub const r#use: usize = 0x222EE00;
+        pub const zoom: usize = 0x25743F0;
     }
 }

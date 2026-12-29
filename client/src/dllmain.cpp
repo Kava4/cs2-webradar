@@ -119,7 +119,7 @@ static bool start_radar(HINSTANCE instance, std::string& error_out)
 	{
 		web_socket.stop();
 		g_radar.web_socket.reset();
-		error_out = "Could not connect to the web server.\n\nTry restarting AimSync WebRadar.";
+		error_out = "Could not connect to the web server.\n\nTry restarting BadSync WebRadar.";
 		return false;
 	}
 
@@ -168,12 +168,12 @@ static int run(HINSTANCE instance)
 	g_mutex = CreateMutexW(nullptr, TRUE, L"Global\\AImSyncWebRadar");
 	if (GetLastError() == ERROR_ALREADY_EXISTS)
 	{
-		MessageBoxA(nullptr, "AimSync WebRadar is already running.", "AimSync WebRadar", MB_OK | MB_ICONINFORMATION);
+		MessageBoxA(nullptr, "BadSync WebRadar is already running.", "BadSync WebRadar", MB_OK | MB_ICONINFORMATION);
 		return 1;
 	}
 
 	file_log::init();
-	LOG_INFO("AimSync WebRadar starting...");
+	LOG_INFO("BadSync WebRadar starting...");
 	LOG_INFO("log file: %s", file_log::path().string().c_str());
 
 	appdata::ensure();

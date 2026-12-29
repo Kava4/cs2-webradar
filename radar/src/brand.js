@@ -1,7 +1,7 @@
-export const BRAND_NAME = "AimSync WebRadar";
-export const BRAND_SHORT = "AimSync";
-export const BRAND_LOGO = "/logo.png";
-export const BRAND_ICON = "/icons/icon-96x96.png";
+export const BRAND_NAME = "BadSync CS2 WebRadar";
+export const BRAND_SHORT = "BadSync";
+export const BRAND_LOGO = "/logo.svg";
+export const BRAND_ICON = "/logo.svg";
 export const WS_PATH = "/aimsync_webradar";
 export const RADAR_HTTP_PORT = 5173;
 

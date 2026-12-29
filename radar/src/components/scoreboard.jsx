@@ -19,8 +19,8 @@ export const RANK_COLORS = [
   "#b85858","#c46666","#d04444","#d8c030",
 ];
 
-const T_COLOR  = "#f5a623";
-const CT_COLOR = "#4a9eff";
+const T_COLOR  = "#ff8a00";
+const CT_COLOR = "#55beff";
 const BOMB_CLR = "#e05252";
 
 const fmt = (s) => {

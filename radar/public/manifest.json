@@ -1,11 +1,11 @@
 {
-  "name": "AimSync WebRadar",
-  "short_name": "AimSync",
-  "description": "AimSync WebRadar - real-time Counter-Strike 2 tactical radar",
+  "name": "BadSync CS2 WebRadar",
+  "short_name": "BadSync",
+  "description": "BadSync CS2 WebRadar - real-time Counter-Strike 2 tactical radar",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#07141e",
-  "theme_color": "#0084ff",
+  "background_color": "#0b0b0b",
+  "theme_color": "#e11d48",
   "orientation": "any",
   "scope": "/",
   "icons": [
@@ -89,7 +89,7 @@
     {
       "name": "Open Radar",
       "short_name": "Radar",
-      "description": "Open the AimSync radar view",
+      "description": "Open the BadSync radar view",
       "url": "/",
       "icons": [
         {

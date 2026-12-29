@@ -347,10 +347,10 @@ const App = () => {
           />
           <div style={{ minWidth: 0 }}>
             <div className="brand-wordmark">
-              <span className="aim">Aim</span>
+              <span className="aim">Bad</span>
               <span className="sync">Sync</span>
             </div>
-            <div className="brand-sub">WebRadar</div>
+            <div className="brand-sub">CS2 WebRadar</div>
           </div>
         </div>
 
@@ -492,10 +492,10 @@ const App = () => {
               <img src={BRAND_ICON} alt="" width={34} height={34} style={{ borderRadius: 8 }} />
             </div>
             <div className="waiting-brand">
-              <span className="aim">Aim</span>
+              <span className="aim">Bad</span>
               <span className="sync">Sync</span>
             </div>
-            <div className="waiting-hint">WebRadar</div>
+            <div className="waiting-hint">CS2 WebRadar</div>
             <div className="waiting-copy radar_message">
               {mapData === undefined
                 ? "Waiting for game data… join a match in CS2."

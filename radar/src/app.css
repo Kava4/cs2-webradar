@@ -4,53 +4,49 @@
 @tailwind components;
 @tailwind utilities;
 
-@font-face {
-  font-family: "TASAOrbiter";
-  src: url("./assets/typefaces/TASAOrbiterVF.woff2");
-  font-display: swap;
-  font-weight: 100 900;
-}
-
-/* ─── Design Tokens ─────────────────────────────────────────────────────────── */
+/* ─── Design Tokens — BadSync brand (E:\projects\Web\brand-assets) ─────────── */
 :root {
-  /* Atmosphere — cool charcoal, AimSync blue accent (matches desktop launcher) */
-  --bg-base:        #06090e;
-  --bg-panel:       rgba(10, 14, 20, 0.92);
-  --bg-card:        #0e141c;
-  --bg-card-hover:  #131b26;
-  --bg-border:      #243041;
-  --bg-border-dim:  #171e2a;
-  --bg-wash:        #0a1018;
+  /* Atmosphere — BadSync deep black, rose brand, CS2 game accents */
+  --bg-base:        #0b0b0b;
+  --bg-panel:       rgba(33, 33, 33, 0.92);
+  --bg-card:        #171717;
+  --bg-card-hover:  #212121;
+  --bg-border:      #353535;
+  --bg-border-dim:  #2a2a2a;
+  --bg-wash:        #0b0b0b;
 
-  --accent:         #0084ff;
-  --accent-soft:    rgba(0, 132, 255, 0.14);
-  --accent-line:    rgba(0, 132, 255, 0.35);
-  --accent-text:    #4aa3ff;
+  --accent:         #e11d48;
+  --accent-soft:    rgba(225, 29, 72, 0.14);
+  --accent-line:    rgba(225, 29, 72, 0.38);
+  --accent-text:    #fb7185;
+  --signal:         #0052ef;
+  --brand-light:    #55beff;
 
-  /* Team colors */
-  --t-color:        #f5a623;
-  --t-dim:          rgba(245, 166, 35, 0.12);
-  --t-border:       rgba(245, 166, 35, 0.22);
-  --ct-color:       #0084ff;
-  --ct-dim:         rgba(0, 132, 255, 0.12);
-  --ct-border:      rgba(0, 132, 255, 0.22);
+  /* Team colors — CS2 accent orange / BadSync light blue */
+  --t-color:        #ff8a00;
+  --t-dim:          rgba(255, 138, 0, 0.12);
+  --t-border:       rgba(255, 138, 0, 0.28);
+  --ct-color:       #55beff;
+  --ct-dim:         rgba(85, 190, 255, 0.12);
+  --ct-border:      rgba(85, 190, 255, 0.28);
 
   /* Text */
-  --text-primary:   #f4f7fb;
-  --text-secondary: #9aabbd;
-  --text-muted:     #4a5d73;
+  --text-primary:   #ffffff;
+  --text-secondary: #b9b9b9;
+  --text-muted:     #797979;
 
   /* Status */
-  --hp-high:   #3dd68c;
-  --hp-mid:    #f0b429;
-  --hp-low:    #e05252;
-  --money:     #3dd68c;
+  --hp-high:   #34d399;
+  --hp-mid:    #fbbf24;
+  --hp-low:    #f87171;
+  --money:     #34d399;
 
-  /* Sizing */
-  --card-radius: 4px;
+  /* Sizing — BadSync radii */
+  --card-radius: 6px;
   --panel-radius: 6px;
-  --font-display: "Syne", "Rajdhani", ui-sans-serif, sans-serif;
-  --font-body: "Rajdhani", "TASAOrbiter", ui-sans-serif, sans-serif;
+  --font-display: "Space Grotesk", ui-sans-serif, sans-serif;
+  --font-body: "Space Grotesk", ui-sans-serif, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
 
 /* ─── Reset & Base ──────────────────────────────────────────────────────────── */
@@ -70,9 +66,9 @@ body {
   font-family: var(--font-body);
   color: var(--text-primary);
   background:
-    radial-gradient(1200px 600px at 12% -10%, rgba(0, 132, 255, 0.16), transparent 55%),
-    radial-gradient(900px 500px at 88% 0%, rgba(245, 166, 35, 0.06), transparent 50%),
-    linear-gradient(180deg, #0a1018 0%, var(--bg-base) 42%, #05070b 100%);
+    radial-gradient(1200px 600px at 12% -10%, rgba(225, 29, 72, 0.10), transparent 55%),
+    radial-gradient(900px 500px at 88% 0%, rgba(85, 190, 255, 0.05), transparent 50%),
+    linear-gradient(180deg, #101010 0%, var(--bg-base) 42%, #060606 100%);
   background-attachment: fixed;
   min-height: 100%;
 }
@@ -117,7 +113,7 @@ body {
   z-index: 100;
   min-height: 56px;
   background:
-    linear-gradient(180deg, rgba(12, 18, 28, 0.96), rgba(8, 12, 18, 0.88));
+    linear-gradient(180deg, rgba(24, 24, 24, 0.96), rgba(15, 15, 15, 0.88));
   border-bottom: 1px solid var(--bg-border-dim);
   backdrop-filter: blur(12px);
   animation: topbarIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -155,8 +151,8 @@ body {
 .brand-wordmark {
   font-family: var(--font-display);
   font-size: 17px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-weight: 600;
+  letter-spacing: -0.04em;
   line-height: 1;
   white-space: nowrap;
 }
@@ -166,9 +162,10 @@ body {
 
 .brand-sub {
   margin-top: 4px;
+  font-family: var(--font-mono);
   font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.28em;
+  font-weight: 500;
+  letter-spacing: 0.18em;
   color: var(--text-muted);
   text-transform: uppercase;
 }
@@ -240,7 +237,7 @@ body {
   align-items: stretch;
   overflow: hidden;
   border-radius: var(--card-radius);
-  background: linear-gradient(135deg, var(--bg-card) 0%, #0c1219 100%);
+  background: linear-gradient(135deg, var(--bg-card) 0%, #101010 100%);
   border: 1px solid var(--bg-border-dim);
   transition: border-color 0.2s, background 0.2s, transform 0.2s;
   min-height: 72px;
@@ -279,7 +276,7 @@ body {
   border-radius: var(--panel-radius);
   overflow: hidden;
   border: 1px solid var(--bg-border);
-  background: rgba(10, 14, 20, 0.75);
+  background: rgba(33, 33, 33, 0.75);
   backdrop-filter: blur(8px);
 }
 
@@ -349,8 +346,8 @@ body {
   border-radius: 50%;
   border: 1px solid var(--accent-line);
   background:
-    radial-gradient(circle at 40% 35%, rgba(0, 132, 255, 0.25), transparent 55%),
-    rgba(0, 132, 255, 0.06);
+    radial-gradient(circle at 40% 35%, rgba(225, 29, 72, 0.22), transparent 55%),
+    rgba(225, 29, 72, 0.06);
   display: grid;
   place-items: center;
 }
@@ -368,8 +365,8 @@ body {
 .waiting-brand {
   font-family: var(--font-display);
   font-size: 22px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  letter-spacing: -0.04em;
 }
 
 .waiting-brand .sync { color: var(--accent-text); }
@@ -382,11 +379,12 @@ body {
 }
 
 .waiting-hint {
+  font-family: var(--font-mono);
   font-size: 11px;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .connecting-ring {
