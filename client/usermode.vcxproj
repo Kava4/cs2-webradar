@@ -102,7 +102,7 @@
     <IntDir>$(SolutionDir)\$(Configuration)\intermediates\</IntDir>
     <IncludePath>$(IncludePath)</IncludePath>
     <LibraryPath>$(LibraryPath)</LibraryPath>
-    <TargetName>AimSync_WebRadarCS2</TargetName>
+    <TargetName>BadSync_WebRadarCS2</TargetName>
     <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>
   <PropertyGroup Label="Vcpkg">

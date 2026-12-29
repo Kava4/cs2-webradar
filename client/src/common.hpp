@@ -32,9 +32,9 @@ namespace file_log
 		if (GetModuleFileNameW(nullptr, module_path, MAX_PATH) > 0)
 		{
 			std::filesystem::path exe(module_path);
-			return exe.parent_path() / "aimsync_webradar.log";
+			return exe.parent_path() / "badsync_webradar.log";
 		}
-		return std::filesystem::current_path() / "aimsync_webradar.log";
+		return std::filesystem::current_path() / "badsync_webradar.log";
 	}
 
 	inline bool init(const std::filesystem::path& path = {})

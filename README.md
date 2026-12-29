@@ -40,7 +40,7 @@ Open `http://localhost:5173` — the UI runs without CS2 and shows a waiting scr
 
 ### 2. Client
 
-Open `client/cs2_webradar.sln` in Visual Studio, build **Release | x64**, run `client/release/AimSync_WebRadarCS2.exe`.
+Open `client/cs2_webradar.sln` in Visual Studio, build **Release | x64**, run `client/release/BadSync_WebRadarCS2.exe`.
 
 Launcher flow: **Start radar** → wait for CS2 → **Open in browser**.
 
@@ -56,7 +56,7 @@ cd client
 
 Note: `build-aio.ps1` calls `python` — if Python is only on the `py` launcher, run `py -3 client/generate-brand-assets.py` first, then `cd radar && npm run build:all`, copy `radar/ws/release/aimsync_webradar_server.exe` to `client/`, and build the solution.
 
-Output: `client/release/AimSync_WebRadarCS2.exe`
+Output: `client/release/BadSync_WebRadarCS2.exe`
 
 ## Updating offsets after a CS2 game update
 

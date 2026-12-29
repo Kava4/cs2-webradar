@@ -165,7 +165,7 @@ static bool start_radar(HINSTANCE instance, std::string& error_out)
 
 static int run(HINSTANCE instance)
 {
-	g_mutex = CreateMutexW(nullptr, TRUE, L"Global\\AImSyncWebRadar");
+	g_mutex = CreateMutexW(nullptr, TRUE, L"Global\\BadSyncWebRadar");
 	if (GetLastError() == ERROR_ALREADY_EXISTS)
 	{
 		MessageBoxA(nullptr, "BadSync WebRadar is already running.", "BadSync WebRadar", MB_OK | MB_ICONINFORMATION);
